@@ -192,7 +192,7 @@ export default function PaymentResultPage() {
         <div>
           <h1 className="text-2xl font-black text-slate-900">
             {isPaidNoSlot
-              ? 'Pembayaran Diterima — Kamar Terisi Penuh'
+              ? 'Pembayaran Diterima - Kamar Terisi Penuh'
               : isExpired
               ? 'Batas Waktu Pembayaran Habis'
               : isCash
@@ -280,7 +280,7 @@ export default function PaymentResultPage() {
           <div className="flex justify-between">
             <span className="text-slate-500">Periode Menginap:</span>
             <span className="font-bold text-slate-900 text-right">
-              {formatDate(booking?.check_in_date)} (14:00) — {formatCheckoutTime(booking?.check_out_date, booking?.checked_out_at)}
+              {formatDate(booking?.check_in_date)} (14:00) - {formatCheckoutTime(booking?.check_out_date, booking?.checked_out_at)}
               <span className="block text-[11px] text-amber-700 font-semibold">({booking?.total_nights || 1} Malam)</span>
             </span>
           </div>
@@ -308,9 +308,9 @@ export default function PaymentResultPage() {
                   return (
                     <div key={idx} className="flex justify-between items-center text-[11px]">
                       <span className="text-slate-700 font-medium">
-                        • {serviceName}
+                        &bull; {serviceName}
                         <span className="text-[10px] text-slate-400 ml-1 font-normal">
-                          ({typeLabel} • Qty: {item.quantity})
+                          ({typeLabel} &bull; Qty: {item.quantity})
                         </span>
                       </span>
                       <span className="font-bold text-slate-900">{formatRupiah(item.subtotal || item.price * item.quantity)}</span>

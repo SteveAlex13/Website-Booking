@@ -623,8 +623,12 @@ export default function AdminReportsPage() {
       ? Math.round(Number(reportData.total_revenue || 0) / Number(reportData.total_bookings || 1))
       : 0;
 
-  const topServices = reportData?.top_services || reportData?.top_room_types || [];
-  const bookingsList = reportData?.bookings || [];
+  const topServices = Array.isArray(reportData?.top_services)
+    ? reportData.top_services
+    : Array.isArray(reportData?.top_room_types)
+    ? reportData.top_room_types
+    : [];
+  const bookingsList = Array.isArray(reportData?.bookings) ? reportData.bookings : [];
   const totalPrintNights = bookingsList.reduce((acc, b) => acc + (Number(b.total_nights) || 1), 0);
   const totalPrintAmount = bookingsList.reduce((acc, b) => acc + (Number(b.total_amount) || 0), 0);
 
@@ -1159,7 +1163,7 @@ export default function AdminReportsPage() {
                     Luxury Suites, Beachfront Villa & International Convention
                   </p>
                   <p className="text-[9px] text-slate-500 mt-0.5 leading-tight">
-                    Kawasan Pariwisata Terpadu Lot 88, Nusa Dua, Bali 80363 — Indonesia
+                    Kawasan Pariwisata Terpadu Lot 88, Nusa Dua, Bali 80363 - Indonesia
                   </p>
                   <p className="text-[9px] text-slate-500 leading-tight">
                     Telp: +62 361 889 9900 &bull; E-mail: finance@royalnusantara.com &bull; Website: www.royalnusantara.com

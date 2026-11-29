@@ -7,6 +7,7 @@ use App\Models\ExtraService;
 use App\Models\Hotel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class HotelController extends Controller
 {
@@ -15,7 +16,9 @@ class HotelController extends Controller
      */
     public function show(): JsonResponse
     {
-        $hotel = Hotel::first();
+        $hotel = Cache::remember('hotel_profile', 600, function () {
+            return Hotel::first()?->toArray();
+        });
 
         return response()->json([
             'success' => true,
@@ -28,7 +31,9 @@ class HotelController extends Controller
      */
     public function extraServices(): JsonResponse
     {
-        $extras = ExtraService::where('is_active', true)->get();
+        $extras = Cache::remember('extra_services_active', 600, function () {
+            return ExtraService::where('is_active', true)->get()->toArray();
+        });
 
         return response()->json([
             'success' => true,
@@ -57,6 +62,7 @@ class HotelController extends Controller
         ]);
 
         $hotel->update($validated);
+        Cache::forget('hotel_profile');
 
         return response()->json([
             'success' => true,
@@ -85,6 +91,7 @@ class HotelController extends Controller
         ]);
 
         $extra = ExtraService::create($validated);
+        Cache::forget('extra_services_active');
 
         return response()->json([
             'success' => true,
@@ -115,6 +122,7 @@ class HotelController extends Controller
         ]);
 
         $extra->update($validated);
+        Cache::forget('extra_services_active');
 
         return response()->json([
             'success' => true,
@@ -130,6 +138,7 @@ class HotelController extends Controller
     {
         $extra = ExtraService::findOrFail($id);
         $extra->delete();
+        Cache::forget('extra_services_active');
 
         return response()->json([
             'success' => true,

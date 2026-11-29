@@ -88,7 +88,7 @@ export default function QrisDownloadModal({
 
     ctx.fillStyle = '#64748b';
     ctx.font = '13px sans-serif';
-    ctx.fillText('NMID: ID1020261123990 • A01', width / 2, 150);
+    ctx.fillText('NMID: ID1020261123990 · A01', width / 2, 150);
 
     // Divider
     ctx.strokeStyle = '#e2e8f0';
@@ -148,7 +148,7 @@ export default function QrisDownloadModal({
     // Footer
     ctx.fillStyle = '#94a3b8';
     ctx.font = '10px sans-serif';
-    ctx.fillText(`Dicetak / Digenerate pada: ${formatDateTime(new Date().toISOString())} • The Royal Nusantara Resort`, width / 2, 765);
+    ctx.fillText(`Dicetak / Digenerate pada: ${formatDateTime(new Date().toISOString())} &bull; The Royal Nusantara Resort`, width / 2, 765);
     ctx.fillText('Sistem Pembayaran Terverifikasi Otomatis', width / 2, 785);
   };
 

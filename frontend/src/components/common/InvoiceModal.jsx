@@ -281,7 +281,7 @@ export default function InvoiceModal({
                   booking.extra_items.map((extra) => (
                     <tr key={extra.id} className="bg-slate-50/50">
                       <td className="py-3 px-4 text-slate-800 font-medium">
-                        • {extra.extra_service?.name || extra.service_name} (Add-On)
+                        &bull; {extra.extra_service?.name || extra.service_name} (Add-On)
                       </td>
                       <td className="py-3 px-4 text-center text-slate-600">
                         x{extra.quantity}
@@ -316,7 +316,7 @@ export default function InvoiceModal({
               <div className="flex justify-between">
                 <span className="text-slate-500">Tanggal Bayar:</span>
                 <span className="text-slate-700">
-                  {isPaid ? formatDateTime(paymentDate) : '— (Belum Diselesaikan)'}
+                  {isPaid ? formatDateTime(paymentDate) : ' -  (Belum Diselesaikan)'}
                 </span>
               </div>
               <div className="flex justify-between pt-1 border-t border-slate-200">
@@ -396,7 +396,7 @@ export default function InvoiceModal({
                     isHangus ? 'text-amber-800' : 'text-emerald-800'
                   }`}
                 >
-                  {isHangus ? '★ VERIFIED • HANGUS ★' : '★ VERIFIED OFFICIAL ★'}
+                  {isHangus ? '★ VERIFIED &bull; HANGUS ★' : '★ VERIFIED OFFICIAL ★'}
                 </div>
                 <div
                   className={`font-black text-xs tracking-tight ${
@@ -410,13 +410,13 @@ export default function InvoiceModal({
                     isHangus ? 'text-amber-700' : 'text-emerald-700'
                   }`}
                 >
-                  {isHangus ? 'LUNAS (RESERVASI HANGUS)' : 'LUNAS'} • {formatDate(paymentDate)}
+                  {isHangus ? 'LUNAS (RESERVASI HANGUS)' : 'LUNAS'} &bull; {formatDate(paymentDate)}
                 </div>
               </div>
             ) : (
               <div className="text-center sm:text-right border-2 border-dashed border-rose-400/60 rounded-2xl p-3 bg-rose-50/30">
                 <div className="text-[10px] font-mono uppercase tracking-widest text-rose-800 font-bold">
-                  ★ VOID • TIDAK DIBAYAR ★
+                  ★ VOID &bull; TIDAK DIBAYAR ★
                 </div>
                 <div className="font-black text-xs text-rose-900 tracking-tight">
                   THE ROYAL NUSANTARA FINANCE

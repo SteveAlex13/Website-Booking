@@ -65,13 +65,16 @@ export default function AdminUsersPage() {
         if (statusFilter) params.status = statusFilter;
 
         const res = await adminService.getUsers(params);
-        if (res.data?.data) {
-          setUsers(res.data.data);
-          setMeta({
-            last_page: res.data.last_page || 1,
-            total: res.data.total ?? res.data.data.length,
-          });
-        }
+        const rawUsers = Array.isArray(res.data?.data)
+          ? res.data.data
+          : Array.isArray(res.data)
+          ? res.data
+          : [];
+        setUsers(rawUsers);
+        setMeta({
+          last_page: res.data?.last_page || 1,
+          total: res.data?.total ?? rawUsers.length,
+        });
       } catch (err) {
         toast.error(errorMessage(err, 'Gagal memuat daftar user.'));
       } finally {
@@ -156,6 +159,8 @@ export default function AdminUsersPage() {
   const inputClass =
     'w-full text-xs p-3 rounded-xl border border-slate-200 bg-slate-50 focus:ring-2 focus:ring-amber-500 focus:outline-none font-semibold';
 
+  const safeUsers = Array.isArray(users) ? users : [];
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -223,7 +228,7 @@ export default function AdminUsersPage() {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         {loading ? (
           <div className="py-12 text-center text-slate-400">Memuat daftar user...</div>
-        ) : users.length === 0 ? (
+        ) : safeUsers.length === 0 ? (
           <div className="py-12 text-center text-slate-500 text-sm">Tidak ada user yang cocok.</div>
         ) : (
           <div className="overflow-x-auto">
@@ -241,7 +246,7 @@ export default function AdminUsersPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {users.map((u) => {
+                {safeUsers.map((u) => {
                   const role = ROLE_CONFIG[u.role] || ROLE_CONFIG.customer;
                   const isMe = me?.id === u.id;
                   return (

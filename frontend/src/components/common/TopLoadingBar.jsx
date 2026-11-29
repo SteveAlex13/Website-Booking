@@ -91,7 +91,7 @@ export default function TopLoadingBar() {
       }`}
     >
       <div
-        className="h-full bg-linear-to-r from-amber-500 via-yellow-400 to-amber-600 shadow-[0_0_8px_rgba(217,119,6,0.7)] transition-[width] duration-200 ease-out"
+        className="h-full bg-gradient-to-r from-amber-900 via-amber-600 to-amber-800 shadow-xs transition-[width] duration-200 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>

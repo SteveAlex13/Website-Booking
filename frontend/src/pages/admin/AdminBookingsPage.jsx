@@ -442,7 +442,7 @@ export default function AdminBookingsPage() {
 
                       <td className="px-6 py-4">
                         <div className="font-bold text-slate-800 text-xs">
-                          {formatDate(b.check_in_date)} (14:00) — {formatCheckoutTime(b.check_out_date, b.checked_out_at)}
+                          {formatDate(b.check_in_date)} (14:00) - {formatCheckoutTime(b.check_out_date, b.checked_out_at)}
                         </div>
                         <div className="text-[11px] text-amber-700 font-semibold mt-0.5">
                           {b.total_nights || 1} Malam
@@ -640,7 +640,7 @@ export default function AdminBookingsPage() {
                   <div className="flex justify-between items-center">
                     <span className="text-slate-500">Periode:</span>
                     <span className="font-semibold text-slate-800">
-                      {formatDate(selectedBookingForCheckIn.check_in_date)} — {formatDate(selectedBookingForCheckIn.check_out_date)}
+                      {formatDate(selectedBookingForCheckIn.check_in_date)} - {formatDate(selectedBookingForCheckIn.check_out_date)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center pt-2 border-t border-slate-200">
@@ -830,7 +830,7 @@ export default function AdminBookingsPage() {
                       >
                         {availableRooms.map((r) => (
                           <option key={r.id} value={r.id}>
-                            Unit Kamar #{r.room_number} — Lantai {r.floor} (Siap Pakai / Ready Clean)
+                            Unit Kamar #{r.room_number} - Lantai {r.floor} (Siap Pakai / Ready Clean)
                           </option>
                         ))}
                       </select>
@@ -962,7 +962,7 @@ export default function AdminBookingsPage() {
                   <span className="font-bold text-slate-900 block">Layanan Tambahan (Add-Ons):</span>
                   {viewingBooking.extra_items.map((extra) => (
                     <div key={extra.id} className="flex justify-between text-[11px] text-slate-600">
-                      <span>• {extra.extra_service?.name || extra.service_name} (x{extra.quantity})</span>
+                      <span>&bull; {extra.extra_service?.name || extra.service_name} (x{extra.quantity})</span>
                       <span className="font-semibold text-slate-900">{formatRupiah(extra.subtotal)}</span>
                     </div>
                   ))}

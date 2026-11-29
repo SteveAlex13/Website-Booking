@@ -22,7 +22,11 @@ export const AuthProvider = ({ children }) => {
             localStorage.setItem('user_data', JSON.stringify(res.data));
           }
         } catch (err) {
-          console.warn('Failed to refresh user profile:', err);
+          if (err?.response?.status === 401) {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('user_data');
+            setUser(null);
+          }
         }
       }
       setLoading(false);

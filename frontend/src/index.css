@@ -1,8 +1,42 @@
 @import "tailwindcss";
 
+@theme {
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  /* Modern Luxury Hospitality Color Palette */
+  --color-charcoal-950: #0a0d14;
+  --color-charcoal-900: #111722;
+  --color-charcoal-800: #1b2432;
+  --color-charcoal-700: #2a3547;
+  --color-charcoal-600: #414e63;
+
+  --color-ivory-50: #faf8f5;
+  --color-ivory-100: #f4efe6;
+  --color-ivory-200: #eae2d3;
+  --color-ivory-300: #dcd0bc;
+
+  --color-gold-400: #d8b248;
+  --color-gold-500: #c59b27;
+  --color-gold-600: #a9801c;
+  --color-gold-700: #8c6814;
+  --color-gold-800: #6f510f;
+  --color-gold-900: #523a09;
+
+  --color-forest-600: #3b5f44;
+  --color-forest-700: #2d4a34;
+  --color-forest-800: #213726;
+}
+
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-800 antialiased font-sans;
+    background-color: var(--color-ivory-50);
+    color: var(--color-charcoal-900);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem; /* 15px comfortable body reading */
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   /* Global Minimalist Scrollbar */

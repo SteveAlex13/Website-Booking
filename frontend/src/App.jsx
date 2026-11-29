@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, matchPath } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
@@ -10,30 +10,28 @@ import AdminLayout from './layouts/AdminLayout';
 import RequireSuperAdmin from './components/common/RequireSuperAdmin';
 import TopLoadingBar from './components/common/TopLoadingBar';
 
-// Public & Auth Pages
-import HomePage from './pages/public/HomePage';
-import ServicesPage from './pages/public/ServicesPage';
-import LoginPage from './pages/auth/LoginPage';
-import RegisterPage from './pages/auth/RegisterPage';
+// Lazy Loaded Pages
+const HomePage = lazy(() => import('./pages/public/HomePage'));
+const ServicesPage = lazy(() => import('./pages/public/ServicesPage'));
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
 
-// Booking & Customer Pages
-import BookingFlowPage from './pages/customer/BookingFlowPage';
-import PaymentResultPage from './pages/customer/PaymentResultPage';
-import CustomerDashboardPage from './pages/customer/CustomerDashboardPage';
-import CustomerProfilePage from './pages/customer/CustomerProfilePage';
+const BookingFlowPage = lazy(() => import('./pages/customer/BookingFlowPage'));
+const PaymentResultPage = lazy(() => import('./pages/customer/PaymentResultPage'));
+const CustomerDashboardPage = lazy(() => import('./pages/customer/CustomerDashboardPage'));
+const CustomerProfilePage = lazy(() => import('./pages/customer/CustomerProfilePage'));
 
-// Admin Pages
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
-import AdminServicesPage from './pages/admin/AdminServicesPage';
-import AdminRoomsPage from './pages/admin/AdminRoomsPage';
-import AdminSchedulesPage from './pages/admin/AdminSchedulesPage';
-import AdminBookingsPage from './pages/admin/AdminBookingsPage';
-import AdminCustomersPage from './pages/admin/AdminCustomersPage';
-import AdminPaymentsPage from './pages/admin/AdminPaymentsPage';
-import AdminReportsPage from './pages/admin/AdminReportsPage';
-import AdminCouponsPage from './pages/admin/AdminCouponsPage';
-import AdminUsersPage from './pages/admin/AdminUsersPage';
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'));
+const AdminServicesPage = lazy(() => import('./pages/admin/AdminServicesPage'));
+const AdminRoomsPage = lazy(() => import('./pages/admin/AdminRoomsPage'));
+const AdminSchedulesPage = lazy(() => import('./pages/admin/AdminSchedulesPage'));
+const AdminBookingsPage = lazy(() => import('./pages/admin/AdminBookingsPage'));
+const AdminCustomersPage = lazy(() => import('./pages/admin/AdminCustomersPage'));
+const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'));
+const AdminReportsPage = lazy(() => import('./pages/admin/AdminReportsPage'));
+const AdminCouponsPage = lazy(() => import('./pages/admin/AdminCouponsPage'));
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
 
 const SITE_NAME = 'The Royal Nusantara';
 
@@ -72,6 +70,14 @@ function DocumentTitle() {
   return null;
 }
 
+function PageFallback() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="w-8 h-8 border-3 border-amber-600/25 border-t-amber-600 rounded-full animate-spin" />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -79,45 +85,47 @@ export default function App() {
         <BrowserRouter>
           <DocumentTitle />
           <TopLoadingBar />
-          <Routes>
-            {/* Public Website */}
-            <Route element={<PublicLayout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/services" element={<ServicesPage />} />
-              <Route path="/book/:serviceId" element={<BookingFlowPage />} />
-              <Route path="/payment-result/:paymentId" element={<PaymentResultPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-            </Route>
+          <Suspense fallback={<PageFallback />}>
+            <Routes>
+              {/* Public Website */}
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/services" element={<ServicesPage />} />
+                <Route path="/book/:serviceId" element={<BookingFlowPage />} />
+                <Route path="/payment-result/:paymentId" element={<PaymentResultPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+              </Route>
 
-            {/* Customer Area */}
-            <Route path="/customer" element={<CustomerLayout />}>
-              <Route path="dashboard" element={<CustomerDashboardPage />} />
-              <Route path="profile" element={<CustomerProfilePage />} />
-            </Route>
+              {/* Customer Area */}
+              <Route element={<CustomerLayout />}>
+                <Route path="/customer/dashboard" element={<CustomerDashboardPage />} />
+                <Route path="/customer/profile" element={<CustomerProfilePage />} />
+              </Route>
 
-            {/* Admin Area */}
-            <Route path="/admin" element={<AdminLayout />}>
-              {/* Front desk + super admin */}
-              <Route path="dashboard" element={<AdminDashboardPage />} />
-              <Route path="rooms" element={<AdminRoomsPage />} />
-              <Route path="bookings" element={<AdminBookingsPage />} />
-              <Route path="customers" element={<AdminCustomersPage />} />
-              <Route path="profile" element={<CustomerProfilePage />} />
+              {/* Admin Area */}
+              <Route element={<AdminLayout />}>
+                {/* Front desk + super admin */}
+                <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+                <Route path="/admin/rooms" element={<AdminRoomsPage />} />
+                <Route path="/admin/bookings" element={<AdminBookingsPage />} />
+                <Route path="/admin/customers" element={<AdminCustomersPage />} />
+                <Route path="/admin/profile" element={<CustomerProfilePage />} />
 
-              {/* Super admin only */}
-              <Route path="categories" element={<RequireSuperAdmin><AdminCategoriesPage /></RequireSuperAdmin>} />
-              <Route path="coupons" element={<RequireSuperAdmin><AdminCouponsPage /></RequireSuperAdmin>} />
-              <Route path="services" element={<RequireSuperAdmin><AdminServicesPage /></RequireSuperAdmin>} />
-              <Route path="schedules" element={<RequireSuperAdmin><AdminSchedulesPage /></RequireSuperAdmin>} />
-              <Route path="users" element={<RequireSuperAdmin><AdminUsersPage /></RequireSuperAdmin>} />
-              <Route path="payments" element={<RequireSuperAdmin><AdminPaymentsPage /></RequireSuperAdmin>} />
-              <Route path="reports" element={<RequireSuperAdmin><AdminReportsPage /></RequireSuperAdmin>} />
-            </Route>
+                {/* Super admin only */}
+                <Route path="/admin/categories" element={<RequireSuperAdmin><AdminCategoriesPage /></RequireSuperAdmin>} />
+                <Route path="/admin/coupons" element={<RequireSuperAdmin><AdminCouponsPage /></RequireSuperAdmin>} />
+                <Route path="/admin/services" element={<RequireSuperAdmin><AdminServicesPage /></RequireSuperAdmin>} />
+                <Route path="/admin/schedules" element={<RequireSuperAdmin><AdminSchedulesPage /></RequireSuperAdmin>} />
+                <Route path="/admin/users" element={<RequireSuperAdmin><AdminUsersPage /></RequireSuperAdmin>} />
+                <Route path="/admin/payments" element={<RequireSuperAdmin><AdminPaymentsPage /></RequireSuperAdmin>} />
+                <Route path="/admin/reports" element={<RequireSuperAdmin><AdminReportsPage /></RequireSuperAdmin>} />
+              </Route>
 
-            {/* Catch-all */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+              {/* Catch-all */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </ToastProvider>
     </AuthProvider>

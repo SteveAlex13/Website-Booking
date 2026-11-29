@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, Outlet, useNavigate, Navigate, useLocation } from 'react-router-dom';
+import ErrorBoundary from '../components/common/ErrorBoundary';
 import { useAuth } from '../contexts/AuthContext';
 import { adminService } from '../services/adminService';
 import { useToast } from '../contexts/ToastContext';
@@ -101,12 +102,39 @@ export default function AdminLayout() {
   const [generatingKey, setGeneratingKey] = useState(false);
   const [copiedKey, setCopiedKey] = useState(false);
 
+  const location = useLocation();
+
+  // Accordion state for collapsible categories (auto-expand active category)
+  const [openCategories, setOpenCategories] = useState(() => {
+    const p = location.pathname;
+    return {
+      config_services: p.startsWith('/admin/services') || p.startsWith('/admin/categories') || p.startsWith('/admin/coupons') || p.startsWith('/admin/schedules'),
+      finance_reports: p.startsWith('/admin/payments') || p.startsWith('/admin/reports') || p.startsWith('/admin/users'),
+    };
+  });
+
+  const toggleCategory = (catId) => {
+    setOpenCategories((prev) => ({
+      ...prev,
+      [catId]: !prev[catId],
+    }));
+  };
+
+  useEffect(() => {
+    const p = location.pathname;
+    if (['/admin/services', '/admin/categories', '/admin/coupons', '/admin/schedules'].some((url) => p.startsWith(url))) {
+      setOpenCategories((prev) => ({ ...prev, config_services: true }));
+    } else if (p.startsWith('/admin/payments') || p.startsWith('/admin/reports') || p.startsWith('/admin/users')) {
+      setOpenCategories((prev) => ({ ...prev, finance_reports: true }));
+    }
+  }, [location.pathname]);
+
   const isSuperAdmin = user?.role === 'super_admin';
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-amber-400"></div>
+      <div className="min-h-screen flex items-center justify-center bg-stone-950 text-white">
+        <div className="animate-spin rounded-full h-8 w-8 border-2 border-stone-800 border-t-amber-400"></div>
       </div>
     );
   }
@@ -160,238 +188,192 @@ export default function AdminLayout() {
     setTimeout(() => setCopiedKey(false), 2000);
   };
 
-  const location = useLocation();
-
   // Categorized Navigation
-  const navCategories = [
+  const primaryNavItems = [
+    { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/admin/bookings', label: 'Reservasi & Tamu', icon: BookOpenCheck },
+    { to: '/admin/rooms', label: 'Status & Unit Kamar', icon: DoorOpen },
+    { to: '/admin/customers', label: 'Buku Tamu', icon: Users },
+  ];
+
+  const adminCategories = [
     {
-      id: 'operations',
-      label: 'Operasional & Kamar',
+      id: 'config_services',
+      label: 'Konfigurasi Hotel',
       icon: BedDouble,
       items: [
-        { to: '/admin/bookings', label: 'Reservasi & Front Desk', icon: BookOpenCheck },
-        { to: '/admin/rooms', label: 'Unit Kamar Fisik', icon: DoorOpen },
-        { to: '/admin/services', label: 'Tipe Kamar & Suite', icon: BedDouble, superAdminOnly: true },
-      ],
-    },
-    {
-      id: 'services_promo',
-      label: 'Layanan & Promosi',
-      icon: Coffee,
-      items: [
+        { to: '/admin/services', label: 'Tipe Kamar & Tarif', icon: BedDouble, superAdminOnly: true },
         { to: '/admin/categories', label: 'Layanan Tambahan', icon: Coffee, superAdminOnly: true },
-        { to: '/admin/coupons', label: 'Kupon & Promo', icon: TicketPercent, superAdminOnly: true },
-      ],
-    },
-    {
-      id: 'guests_users',
-      label: 'Tamu & Akun Staf',
-      icon: Users,
-      items: [
-        { to: '/admin/customers', label: 'Buku Tamu', icon: Users },
-        { to: '/admin/users', label: 'Kelola User & Staf', icon: UserCog, superAdminOnly: true },
+        { to: '/admin/coupons', label: 'Kupon & Diskon', icon: TicketPercent, superAdminOnly: true },
+        { to: '/admin/schedules', label: 'Profil & Aturan Hotel', icon: Hotel, superAdminOnly: true },
       ],
     },
     {
       id: 'finance_reports',
-      label: 'Keuangan & Laporan',
+      label: 'Finansial & Staf',
       icon: BarChart3,
       items: [
         { to: '/admin/payments', label: 'Transaksi Pembayaran', icon: CreditCard, superAdminOnly: true },
         { to: '/admin/reports', label: 'Laporan Finansial', icon: BarChart3, superAdminOnly: true },
+        { to: '/admin/users', label: 'Kelola Staf & User', icon: UserCog, superAdminOnly: true },
       ],
     },
   ];
 
-  // Accordion state for collapsible categories (auto-expand active category)
-  const [openCategories, setOpenCategories] = useState(() => {
-    const p = location.pathname;
-    return {
-      operations: true, // Default open for quick daily front desk access
-      services_promo: p.startsWith('/admin/categories') || p.startsWith('/admin/coupons'),
-      guests_users: p.startsWith('/admin/customers') || p.startsWith('/admin/users'),
-      finance_reports: p.startsWith('/admin/payments') || p.startsWith('/admin/reports'),
-    };
-  });
-
-  const toggleCategory = (catId) => {
-    setOpenCategories((prev) => ({
-      ...prev,
-      [catId]: !prev[catId],
-    }));
-  };
-
-  useEffect(() => {
-    const p = location.pathname;
-    if (['/admin/bookings', '/admin/rooms', '/admin/services'].some((url) => p.startsWith(url))) {
-      setOpenCategories((prev) => ({ ...prev, operations: true }));
-    } else if (p.startsWith('/admin/categories') || p.startsWith('/admin/coupons')) {
-      setOpenCategories((prev) => ({ ...prev, services_promo: true }));
-    } else if (p.startsWith('/admin/customers') || p.startsWith('/admin/users')) {
-      setOpenCategories((prev) => ({ ...prev, guests_users: true }));
-    } else if (p.startsWith('/admin/payments') || p.startsWith('/admin/reports')) {
-      setOpenCategories((prev) => ({ ...prev, finance_reports: true }));
-    }
-  }, [location.pathname]);
-
   const roleLabel = isSuperAdmin ? 'Super Admin' : 'Front Desk';
 
   return (
-    <div className="min-h-screen flex bg-slate-100 text-slate-800">
+    <div className="min-h-screen flex bg-stone-50/70 text-stone-800 font-sans">
       {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-stone-950/60 backdrop-blur-xs lg:hidden"
           onClick={closeSidebar}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-950 text-slate-300 flex flex-col transition-transform duration-300 ease-in-out border-r border-slate-900 shadow-2xl lg:shadow-none ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-stone-950 text-stone-300 flex flex-col transition-transform duration-300 ease-in-out border-r border-stone-900 shadow-2xl lg:shadow-none ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand */}
-        <div className="h-20 px-5 flex items-center justify-between border-b border-slate-900">
+        <div className="h-20 px-5 flex items-center justify-between border-b border-stone-900">
           <div className="flex items-center space-x-3 overflow-hidden">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 to-yellow-500 flex items-center justify-center text-white shadow-md shadow-amber-500/20 shrink-0">
-              <Hotel className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-stone-900 border border-amber-500/30 flex items-center justify-center text-amber-300 shadow-xs shrink-0">
+              <Hotel className="w-5 h-5 text-amber-400" />
             </div>
             <div className="truncate">
-              <span className="font-extrabold text-white tracking-tight text-sm block truncate">Royal Nusantara</span>
-              <span className="text-[10px] text-amber-400 font-mono tracking-wider uppercase flex items-center space-x-1">
-                <span>Front Desk PMS</span>
+              <span className="font-serif text-base text-white tracking-wide block truncate">Royal Nusantara</span>
+              <span className="text-[11px] text-amber-400/90 font-medium tracking-wide flex items-center space-x-1">
+                <span>PMS · {roleLabel}</span>
               </span>
             </div>
           </div>
           <button
             type="button"
             onClick={closeSidebar}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-900 transition flex items-center justify-center border border-slate-800 hover:border-slate-700 active:scale-95 shrink-0"
-            title="Tutup Sidebar (Perbesar Tampilan)"
+            className="p-1.5 rounded-xl text-stone-400 hover:text-white hover:bg-stone-900 transition flex items-center justify-center border border-stone-800 hover:border-stone-700 active:scale-95 shrink-0 cursor-pointer"
+            title="Tutup Sidebar"
           >
-            <ChevronLeft className="w-5 h-5 text-slate-300" />
+            <ChevronLeft className="w-5 h-5 text-stone-300" />
           </button>
         </div>
 
         {/* Navigation Items */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto custom-scrollbar-dark">
-          {/* Top Single Item: Dashboard */}
-          <NavLink
-            to="/admin/dashboard"
-            end
-            onClick={handleNavClick}
-            className={({ isActive }) =>
-              `flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${
-                isActive
-                  ? 'bg-amber-600 text-white shadow-md shadow-amber-600/20'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900'
-              }`
-            }
-          >
-            <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
-            <span>Dashboard Hotel</span>
-          </NavLink>
-
-          <div className="pt-3 pb-1 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-            Menu Operasional
+          <div className="pb-1 px-3 text-[10px] font-semibold text-stone-500 uppercase tracking-wider">
+            Operasional Utama
           </div>
 
-          {/* Categorized Accordion / Dropdown Menus */}
-          {navCategories.map((cat) => {
-            const CatIcon = cat.icon;
-            const visibleItems = cat.items.filter((item) => !item.superAdminOnly || isSuperAdmin);
-            if (visibleItems.length === 0) return null;
-
-            const isOpen = !!openCategories[cat.id];
-            const isAnyChildActive = visibleItems.some((item) =>
-              item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
-            );
-
+          {/* Primary Operations Links */}
+          {primaryNavItems.map((item) => {
+            const ItemIcon = item.icon;
             return (
-              <div key={cat.id} className="space-y-0.5">
-                <button
-                  type="button"
-                  onClick={() => toggleCategory(cat.id)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${
-                    isAnyChildActive
-                      ? 'text-amber-400 bg-slate-900/90'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-900/60'
-                  }`}
-                >
-                  <div className="flex items-center space-x-3">
-                    <CatIcon className={`w-4 h-4 flex-shrink-0 ${isAnyChildActive ? 'text-amber-400' : 'text-slate-400'}`} />
-                    <span className="tracking-wide">{cat.label}</span>
-                  </div>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-amber-400' : ''
-                    }`}
-                  />
-                </button>
-
-                {isOpen && (
-                  <div className="ml-4 pl-3 border-l border-slate-800 space-y-1 py-1 animate-in fade-in slide-in-from-top-1 duration-150">
-                    {visibleItems.map((item) => {
-                      const ItemIcon = item.icon;
-                      return (
-                        <NavLink
-                          key={item.to}
-                          to={item.to}
-                          end={item.end}
-                          onClick={handleNavClick}
-                          className={({ isActive }) =>
-                            `flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                              isActive
-                                ? 'bg-amber-600 text-white font-bold shadow-md shadow-amber-600/20'
-                                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-                            }`
-                          }
-                        >
-                          <ItemIcon className="w-3.5 h-3.5 flex-shrink-0" />
-                          <span className="truncate">{item.label}</span>
-                        </NavLink>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-
-          {/* Super Admin Bottom Single Item: Profil & Aturan Hotel */}
-          {isSuperAdmin && (
-            <div className="pt-2">
               <NavLink
-                to="/admin/schedules"
+                key={item.to}
+                to={item.to}
+                end={item.end}
                 onClick={handleNavClick}
                 className={({ isActive }) =>
-                  `flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${
+                  `flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition ${
                     isActive
-                      ? 'bg-amber-600 text-white shadow-md shadow-amber-600/20'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                      ? 'bg-amber-950 text-amber-200 border border-amber-800/40 shadow-xs'
+                      : 'text-stone-400 hover:text-stone-100 hover:bg-stone-900/80'
                   }`
                 }
               >
-                <Hotel className="w-4 h-4 flex-shrink-0" />
-                <span>Profil & Aturan Hotel</span>
+                <ItemIcon className="w-4 h-4 flex-shrink-0" />
+                <span>{item.label}</span>
               </NavLink>
+            );
+          })}
+
+          {/* Categorized Accordion for Configuration & Finance */}
+          {isSuperAdmin && (
+            <div className="pt-4 space-y-1">
+              <div className="pb-1 px-3 text-[10px] font-semibold text-stone-500 uppercase tracking-wider">
+                Pengaturan & Finansial
+              </div>
+
+              {adminCategories.map((cat) => {
+                const CatIcon = cat.icon;
+                const visibleItems = cat.items.filter((item) => !item.superAdminOnly || isSuperAdmin);
+                if (visibleItems.length === 0) return null;
+
+                const isOpen = !!openCategories[cat.id];
+                const isAnyChildActive = visibleItems.some((item) =>
+                  item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+                );
+
+                return (
+                  <div key={cat.id} className="space-y-0.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleCategory(cat.id)}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer ${
+                        isAnyChildActive
+                          ? 'text-amber-300 bg-stone-900/90'
+                          : 'text-stone-400 hover:text-stone-100 hover:bg-stone-900/60'
+                      }`}
+                    >
+                      <div className="flex items-center space-x-3">
+                        <CatIcon className={`w-4 h-4 flex-shrink-0 ${isAnyChildActive ? 'text-amber-400' : 'text-stone-400'}`} />
+                        <span>{cat.label}</span>
+                      </div>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-amber-400' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {isOpen && (
+                      <div className="ml-4 pl-3 border-l border-stone-800/80 space-y-1 py-1 animate-in fade-in slide-in-from-top-1 duration-150">
+                        {visibleItems.map((item) => {
+                          const ItemIcon = item.icon;
+                          return (
+                            <NavLink
+                              key={item.to}
+                              to={item.to}
+                              end={item.end}
+                              onClick={handleNavClick}
+                              className={({ isActive }) =>
+                                `flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
+                                  isActive
+                                    ? 'bg-amber-950 text-amber-200 border border-amber-800/40 shadow-xs'
+                                    : 'text-stone-400 hover:text-stone-100 hover:bg-stone-900'
+                                }`
+                              }
+                            >
+                              <ItemIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                              <span className="truncate">{item.label}</span>
+                            </NavLink>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </nav>
 
         {/* Bottom Switch to Public */}
-        <div className="p-4 border-t border-slate-900">
+        <div className="p-4 border-t border-stone-900">
           <Link
             to="/"
             target="_blank"
-            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-amber-400 hover:bg-slate-900 transition"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-stone-400 hover:text-amber-300 hover:bg-stone-900 transition"
           >
             <span className="flex items-center space-x-2">
               <ExternalLink className="w-4 h-4" />
               <span>Lihat Web Tamu</span>
             </span>
+            <span className="text-[10px] uppercase font-light tracking-wide text-stone-500">Live</span>
           </Link>
         </div>
       </aside>
@@ -401,28 +383,28 @@ export default function AdminLayout() {
         sidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
       }`}>
         {/* Top Navbar */}
-        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between">
+        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-8 flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <button
               type="button"
               onClick={toggleSidebar}
-              className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center space-x-2 focus:outline-none focus:ring-2 focus:ring-amber-500/20 border border-slate-200 shadow-sm active:scale-95"
+              className="p-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition flex items-center space-x-2 focus:outline-none focus:ring-1 focus:ring-amber-800 border border-stone-200/80 shadow-xs active:scale-95 cursor-pointer"
               title={sidebarOpen ? "Tutup Sidebar" : "Buka Sidebar (Menu Navigasi)"}
             >
               <Menu className="w-5 h-5" />
               {!sidebarOpen && (
-                <span className="text-xs font-bold text-slate-700 hidden sm:inline-flex items-center space-x-1">
-                  <span>Menu Sidebar</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                <span className="text-xs font-medium text-stone-700 hidden sm:inline-flex items-center space-x-1">
+                  <span>Menu Navigasi</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
                 </span>
               )}
             </button>
 
-            <div className="hidden sm:flex items-center space-x-3 text-xs text-slate-500">
-              <span className="font-semibold text-slate-800">Sistem Manajemen Hotel & Front Desk</span>
-              <span>•</span>
-              <span className="text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full font-bold border border-amber-200">
-                Midtrans Snap Integrated
+            <div className="hidden sm:flex items-center space-x-3 text-xs text-stone-500">
+              <span className="font-medium text-stone-800">Sistem Front Desk & Manajemen Hotel</span>
+              <span>&bull;</span>
+              <span className="text-amber-950 bg-amber-50 px-2.5 py-0.5 rounded-full font-medium border border-amber-200/80">
+                Operasional Terintegrasi
               </span>
             </div>
           </div>
@@ -433,10 +415,10 @@ export default function AdminLayout() {
               <button
                 type="button"
                 onClick={openKeyModal}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-bold transition shadow-sm active:scale-95"
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200/80 rounded-xl text-xs font-medium transition shadow-xs cursor-pointer"
                 title="Kelola Key Konfirmasi Pembatalan Super Admin"
               >
-                <Key className="w-3.5 h-3.5 text-amber-600" />
+                <Key className="w-3.5 h-3.5 text-amber-800" />
                 <span className="hidden sm:inline">Key Otorisasi Batal</span>
                 <span className="sm:hidden">Key Batal</span>
               </button>
@@ -447,42 +429,38 @@ export default function AdminLayout() {
               <button
                 type="button"
                 onClick={() => setProfileDropdownOpen((prev) => !prev)}
-                className="flex items-center space-x-2.5 p-1.5 rounded-xl hover:bg-slate-100 transition focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                className="flex items-center space-x-2.5 p-1.5 rounded-xl hover:bg-stone-100 transition focus:outline-none focus:ring-1 focus:ring-amber-800 cursor-pointer"
                 aria-expanded={profileDropdownOpen}
               >
                 <div className="text-right hidden sm:block">
-                  <span className="text-xs font-bold text-slate-800 block leading-tight">{user?.name}</span>
-                  <span className="text-[10px] text-amber-700 font-semibold">{roleLabel}</span>
+                  <span className="text-xs font-medium text-stone-800 block leading-tight">{user?.name}</span>
+                  <span className="text-[11px] text-amber-900 font-medium">{roleLabel}</span>
                 </div>
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-600 to-amber-500 text-white font-bold flex items-center justify-center text-xs shadow-sm ring-2 ring-white">
+                <div className="w-8 h-8 rounded-full bg-stone-900 text-amber-300 font-medium flex items-center justify-center text-xs shadow-xs border border-amber-500/20">
                   {user?.name?.charAt(0) || 'A'}
                 </div>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+                  className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${
                     profileDropdownOpen ? 'rotate-180' : ''
                   }`}
                 />
               </button>
 
               {profileDropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-lg border border-stone-200/80 p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                   {/* User Profile Card Header */}
-                  <div className="px-3 py-2.5 bg-slate-50 rounded-xl mb-1 border border-slate-100">
+                  <div className="px-3 py-2.5 bg-stone-50 rounded-xl mb-1 border border-stone-200/60">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-bold text-slate-900 truncate max-w-[130px]" title={user?.name}>
+                      <span className="text-xs font-semibold text-stone-900 truncate max-w-[130px]" title={user?.name}>
                         {user?.name}
                       </span>
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
-                          isSuperAdmin
-                            ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                            : 'bg-blue-100 text-blue-800 border border-blue-200'
-                        }`}
+                        className="text-[10px] px-2 py-0.5 rounded-full font-medium uppercase tracking-wider bg-amber-50 text-amber-950 border border-amber-200/80"
                       >
                         {roleLabel}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 truncate" title={user?.email}>
+                    <p className="text-xs text-stone-500 font-light truncate" title={user?.email}>
                       {user?.email}
                     </p>
                   </div>
@@ -534,7 +512,9 @@ export default function AdminLayout() {
 
         {/* Page Body */}
         <main className="flex-1 p-4 sm:p-8 max-w-[1600px] mx-auto w-full transition-all duration-300">
-          <Outlet />
+          <ErrorBoundary key={location.pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
 

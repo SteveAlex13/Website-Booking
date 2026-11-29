@@ -334,33 +334,33 @@ export default function CustomerDashboardPage() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center space-x-2 border-b border-slate-200 pb-2">
+      <div className="flex items-center space-x-2 border-b border-stone-200/80 pb-2">
         <button
           onClick={() => setFilterTab('ALL')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+          className={`px-4 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
             filterTab === 'ALL'
-              ? 'bg-slate-900 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-100'
+              ? 'bg-stone-900 text-white shadow-xs'
+              : 'text-stone-600 hover:bg-stone-100'
           }`}
         >
           Semua ({bookings.length})
         </button>
         <button
           onClick={() => setFilterTab('ACTIVE')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+          className={`px-4 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
             filterTab === 'ACTIVE'
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-100'
+              ? 'bg-amber-950 text-amber-200 shadow-xs'
+              : 'text-stone-600 hover:bg-stone-100'
           }`}
         >
           Aktif ({activeBookings.length})
         </button>
         <button
           onClick={() => setFilterTab('HISTORY')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+          className={`px-4 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
             filterTab === 'HISTORY'
-              ? 'bg-slate-700 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-100'
+              ? 'bg-stone-800 text-white shadow-xs'
+              : 'text-stone-600 hover:bg-stone-100'
           }`}
         >
           Riwayat ({historyBookings.length})
@@ -369,22 +369,22 @@ export default function CustomerDashboardPage() {
 
       {/* Bookings Grid */}
       {loading ? (
-        <div className="py-20 text-center text-slate-400">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-amber-600 border-t-transparent mx-auto mb-2"></div>
-          Memuat daftar reservasi kamar...
+        <div className="py-24 text-center text-stone-500 space-y-3">
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-stone-800 border-t-transparent mx-auto"></div>
+          <p className="text-xs font-medium">Memuat daftar reservasi kamar...</p>
         </div>
       ) : displayedBookings.length === 0 ? (
-        <div className="p-16 text-center bg-white rounded-3xl border border-dashed border-slate-300 space-y-4">
-          <Hotel className="w-12 h-12 text-slate-400 mx-auto" />
+        <div className="p-16 text-center bg-white rounded-2xl border border-dashed border-stone-300 space-y-4">
+          <Hotel className="w-12 h-12 text-stone-400 mx-auto" />
           <div>
-            <h3 className="font-bold text-slate-800 text-base">Belum Ada Reservasi</h3>
-            <p className="text-xs text-slate-400 mt-1">
+            <h3 className="font-serif text-lg font-normal text-stone-800">Belum Ada Reservasi</h3>
+            <p className="text-xs text-stone-500 mt-1 font-light">
               Rencanakan liburan mewah Anda di The Royal Nusantara Resort sekarang.
             </p>
           </div>
           <Link
             to="/services"
-            className="inline-flex items-center space-x-2 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm transition"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 bg-stone-900 hover:bg-amber-950 text-white text-xs font-medium rounded-xl shadow-xs transition"
           >
             <span>Pilih Kamar & Suite</span>
           </Link>
@@ -401,18 +401,18 @@ export default function CustomerDashboardPage() {
             return (
               <div
                 key={b.id}
-                className="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden group"
+                className="bg-white rounded-2xl border border-stone-200/80 shadow-xs hover:shadow-md transition flex flex-col justify-between overflow-hidden group"
               >
                 {/* Header Card */}
                 <div className="p-6 pb-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center space-x-2">
-                      <span className="font-mono text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-lg border border-amber-100 flex items-center space-x-1.5">
+                      <span className="font-mono text-xs font-medium text-amber-950 bg-amber-50 px-3 py-1 rounded-lg border border-amber-200/80 flex items-center space-x-1.5">
                         <span>{b.booking_code}</span>
                       </span>
                       <button
                         onClick={() => copyBookingCode(b.booking_code, b.id)}
-                        className="p-1 text-slate-400 hover:text-slate-600 rounded transition"
+                        className="p-1 text-stone-400 hover:text-stone-700 rounded transition cursor-pointer"
                         title="Salin Kode Reservasi"
                       >
                         {copiedId === b.id ? (
@@ -424,24 +424,24 @@ export default function CustomerDashboardPage() {
                     </div>
 
                     <span
-                      className={`text-xs font-bold px-3 py-1 rounded-full border ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`}
+                      className={`text-xs font-medium px-3 py-1 rounded-full border ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`}
                     >
                       {statusCfg.label}
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-black text-slate-900 mt-3 group-hover:text-amber-600 transition">
+                  <h3 className="font-serif text-xl font-normal text-stone-900 mt-3 group-hover:text-amber-950 transition">
                     {roomName}
                   </h3>
 
                   {/* Dates & Nights Info */}
-                  <div className="mt-3 space-y-1.5 text-xs text-slate-600">
+                  <div className="mt-3 space-y-1.5 text-xs text-stone-600">
                     <div className="flex items-center space-x-2">
-                      <Calendar className="w-3.5 h-3.5 text-amber-600" />
-                      <span className="font-semibold text-slate-800">
-                        {formatDate(b.check_in_date)} (14:00) — {formatCheckoutTime(b.check_out_date, b.checked_out_at)}
+                      <Calendar className="w-3.5 h-3.5 text-amber-800" />
+                      <span className="font-medium text-stone-800">
+                        {formatDate(b.check_in_date)} (14:00) - {formatCheckoutTime(b.check_out_date, b.checked_out_at)}
                       </span>
-                      <span className="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded font-bold">
+                      <span className="text-[11px] text-amber-950 bg-amber-50 px-2 py-0.5 rounded font-medium border border-amber-200/60">
                         {b.total_nights || 1} Malam
                       </span>
                     </div>
@@ -641,7 +641,7 @@ export default function CustomerDashboardPage() {
                   <span className="font-bold text-slate-900 text-xs block">Layanan Tambahan (Add-Ons):</span>
                   {selectedBooking.extra_items.map((extra) => (
                     <div key={extra.id} className="flex justify-between text-[11px] text-slate-600">
-                      <span>• {extra.extra_service?.name || extra.service_name} (x{extra.quantity})</span>
+                      <span>&bull; {extra.extra_service?.name || extra.service_name} (x{extra.quantity})</span>
                       <span className="font-semibold text-slate-900">{formatRupiah(extra.subtotal)}</span>
                     </div>
                   ))}

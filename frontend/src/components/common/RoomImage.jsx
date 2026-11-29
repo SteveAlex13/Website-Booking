@@ -25,7 +25,15 @@ export function resolveImageUrl(src) {
  * Shows the placeholder when the room has no photo yet or the photo fails to load,
  * so the page never shows a broken image icon.
  */
-export default function RoomImage({ src, alt, className = '', loading = 'lazy' }) {
+export default function RoomImage({
+  src,
+  alt,
+  className = '',
+  loading = 'lazy',
+  fetchPriority = 'auto',
+  width,
+  height,
+}) {
   // Remember which src failed, so a new src gets a fresh try
   const [failedSrc, setFailedSrc] = useState(null);
 
@@ -50,6 +58,9 @@ export default function RoomImage({ src, alt, className = '', loading = 'lazy' }
       alt={alt}
       className={className}
       loading={loading}
+      fetchPriority={fetchPriority}
+      width={width}
+      height={height}
       decoding="async"
       onError={() => setFailedSrc(resolved)}
     />

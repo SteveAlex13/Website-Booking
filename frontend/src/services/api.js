@@ -33,10 +33,16 @@ api.interceptors.response.use(
     loadingBar.done();
     if (error.response) {
       if (error.response.status === 401) {
+        const hadToken = !!localStorage.getItem('auth_token');
         localStorage.removeItem('auth_token');
         localStorage.removeItem('user_data');
-        // If not already on login page, redirect
-        if (!window.location.pathname.includes('/login')) {
+        // Only redirect to login if user was actively on a protected customer or admin route
+        const currentPath = window.location.pathname;
+        if (
+          hadToken &&
+          !currentPath.includes('/login') &&
+          (currentPath.startsWith('/admin') || currentPath.startsWith('/customer'))
+        ) {
           window.location.href = '/login';
         }
       }

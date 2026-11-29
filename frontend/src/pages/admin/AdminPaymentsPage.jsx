@@ -82,9 +82,12 @@ export default function AdminPaymentsPage() {
       Object.keys(params).forEach((key) => params[key] === undefined && delete params[key]);
 
       const res = await adminService.getPayments(params);
-      if (res.data?.data) {
-        setPayments(res.data.data);
-      }
+      const rawList = Array.isArray(res.data?.data)
+        ? res.data.data
+        : Array.isArray(res.data)
+          ? res.data
+          : [];
+      setPayments(rawList);
     } catch (err) {
       console.error(err);
     } finally {
@@ -138,11 +141,12 @@ export default function AdminPaymentsPage() {
     fetchPayments({ start_date: undefined, end_date: undefined });
   };
 
-  const paidCount = payments.filter((p) => p.status === 'PAID').length;
-  const paidTotal = payments
+  const safePayments = Array.isArray(payments) ? payments : [];
+  const paidCount = safePayments.filter((p) => p.status === 'PAID').length;
+  const paidTotal = safePayments
     .filter((p) => p.status === 'PAID')
     .reduce((sum, p) => sum + Number(p.gross_amount || 0), 0);
-  const pendingCount = payments.filter((p) => p.status === 'PENDING').length;
+  const pendingCount = safePayments.filter((p) => p.status === 'PENDING').length;
 
   const statusTabs = [
     { key: '', label: 'Semua Status' },
@@ -206,7 +210,7 @@ export default function AdminPaymentsPage() {
               Total Transaksi Tercatat
             </span>
             <p className="text-lg font-black text-indigo-600 mt-0.5">
-              {payments.length} Transaksi
+              {safePayments.length} Transaksi
             </p>
             <span className="text-[10px] text-slate-500 font-semibold">
               Pada filter & periode aktif
@@ -229,18 +233,16 @@ export default function AdminPaymentsPage() {
                 key={tab.key}
                 type="button"
                 onClick={() => setStatusFilter(tab.key)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center space-x-1.5 ${
-                  isActive
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center space-x-1.5 ${isActive
                     ? 'bg-amber-600 text-white shadow-sm'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
+                  }`}
               >
                 <span>{tab.label}</span>
                 {tab.badge > 0 && (
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${
-                      isActive ? 'bg-white text-amber-700' : 'bg-orange-500 text-white'
-                    }`}
+                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${isActive ? 'bg-white text-amber-700' : 'bg-orange-500 text-white'
+                      }`}
                   >
                     {tab.badge}
                   </span>
@@ -339,7 +341,7 @@ export default function AdminPaymentsPage() {
           </form>
 
           <span className="text-[11px] text-slate-400 font-semibold whitespace-nowrap hidden sm:inline-block">
-            Menampilkan {payments.length} transaksi
+            Menampilkan {safePayments.length} transaksi
           </span>
         </div>
       </div>
@@ -348,7 +350,7 @@ export default function AdminPaymentsPage() {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         {loading ? (
           <div className="py-12 text-center text-slate-400 text-xs">Memuat data transaksi pembayaran...</div>
-        ) : payments.length === 0 ? (
+        ) : safePayments.length === 0 ? (
           <div className="py-12 text-center text-slate-500 text-xs">Belum ada transaksi pembayaran pada filter ini.</div>
         ) : (
           <div className="overflow-x-auto">
@@ -366,7 +368,7 @@ export default function AdminPaymentsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {payments.map((p) => {
+                {safePayments.map((p) => {
                   const statusCfg = PAYMENT_STATUS_CONFIG[p.status] || PAYMENT_STATUS_CONFIG.PENDING;
                   return (
                     <tr key={p.id} className="hover:bg-slate-50/70 transition">
@@ -521,8 +523,8 @@ export default function AdminPaymentsPage() {
                     {selectedPayment.paid_at
                       ? formatDateTime(selectedPayment.paid_at)
                       : selectedPayment.created_at
-                      ? formatDateTime(selectedPayment.created_at)
-                      : '-'}
+                        ? formatDateTime(selectedPayment.created_at)
+                        : '-'}
                   </span>
                 </div>
 
@@ -533,8 +535,8 @@ export default function AdminPaymentsPage() {
                     {selectedPayment.status === 'PAID'
                       ? 'Terverifikasi Berhasil & Aman'
                       : selectedPayment.status === 'PENDING'
-                      ? 'Menunggu Pembayaran Tamu'
-                      : 'Transaksi Selesai'}
+                        ? 'Menunggu Pembayaran Tamu'
+                        : 'Transaksi Selesai'}
                   </span>
                 </div>
               </div>

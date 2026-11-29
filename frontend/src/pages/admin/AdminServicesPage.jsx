@@ -61,14 +61,19 @@ export default function AdminServicesPage() {
         adminService.getRoomTypes({ search: searchTerm }),
         adminService.getAmenities(),
       ]);
-      if (typesRes.data?.data) {
-        setRoomTypes(typesRes.data.data);
-      } else if (typesRes.data) {
-        setRoomTypes(typesRes.data);
-      }
-      if (amenRes.data) {
-        setAmenities(amenRes.data);
-      }
+      const rawTypes = Array.isArray(typesRes.data?.data)
+        ? typesRes.data.data
+        : Array.isArray(typesRes.data)
+        ? typesRes.data
+        : [];
+      setRoomTypes(rawTypes);
+
+      const rawAmenities = Array.isArray(amenRes.data?.data)
+        ? amenRes.data.data
+        : Array.isArray(amenRes.data)
+        ? amenRes.data
+        : [];
+      setAmenities(rawAmenities);
     } catch (err) {
       toast.error('Gagal memuat data tipe kamar.');
     } finally {
@@ -247,6 +252,9 @@ export default function AdminServicesPage() {
     }
   };
 
+  const safeRoomTypes = Array.isArray(roomTypes) ? roomTypes : [];
+  const safeAmenities = Array.isArray(amenities) ? amenities : [];
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -280,7 +288,7 @@ export default function AdminServicesPage() {
           />
         </div>
         <span className="text-xs font-semibold text-slate-500 hidden sm:block">
-          Total {roomTypes.length} Tipe Kamar
+          Total {safeRoomTypes.length} Tipe Kamar
         </span>
       </div>
 
@@ -290,7 +298,7 @@ export default function AdminServicesPage() {
           <div className="animate-spin rounded-full h-8 w-8 border-2 border-amber-600 border-t-transparent mx-auto mb-2"></div>
           Memuat daftar tipe kamar...
         </div>
-      ) : roomTypes.length === 0 ? (
+      ) : safeRoomTypes.length === 0 ? (
         <div className="p-16 text-center bg-white rounded-3xl border border-dashed border-slate-300 space-y-3">
           <BedDouble className="w-10 h-10 text-slate-400 mx-auto" />
           <h3 className="font-bold text-slate-800 text-sm">Belum ada tipe kamar</h3>
@@ -298,7 +306,7 @@ export default function AdminServicesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {roomTypes.map((room) => (
+          {safeRoomTypes.map((room) => (
             <div
               key={room.id}
               className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between"
@@ -674,7 +682,7 @@ export default function AdminServicesPage() {
                   Fasilitas Kamar (Pilih yang Tersedia)
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-200 max-h-40 overflow-y-auto">
-                  {amenities.map((a) => (
+                  {safeAmenities.map((a) => (
                     <label
                       key={a.id}
                       className="flex items-center space-x-2 text-xs text-slate-700 cursor-pointer"

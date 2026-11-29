@@ -17,6 +17,11 @@ import {
   LogOut,
   LogIn,
   Sparkles,
+  ArrowRight,
+  Search,
+  Check,
+  Wrench,
+  Sparkle,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -29,7 +34,7 @@ import {
 } from 'recharts';
 
 export default function AdminDashboardPage() {
-  const { isSuperAdmin } = useAuth(); // front desk does not see revenue (the API also omits it)
+  const { isSuperAdmin } = useAuth(); // front desk does not see revenue
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -50,9 +55,9 @@ export default function AdminDashboardPage() {
 
   if (loading) {
     return (
-      <div className="py-20 text-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-2 border-amber-600 border-t-transparent mx-auto"></div>
-        <p className="text-slate-400 text-xs mt-3">Memuat statistik operasional resort...</p>
+      <div className="py-24 text-center text-stone-500 space-y-3">
+        <div className="animate-spin rounded-full h-8 w-8 border-2 border-stone-800 border-t-transparent mx-auto"></div>
+        <p className="text-xs font-medium">Memuat data operasional hotel...</p>
       </div>
     );
   }
@@ -85,263 +90,355 @@ export default function AdminDashboardPage() {
     ? recent_bookings
     : [];
 
+  const formattedToday = new Date().toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  // Calculate visual occupancy segments
+  const safeTotal = total_rooms > 0 ? total_rooms : 1;
+  const availCount = room_statuses.available || 0;
+  const occCount = room_statuses.occupied || 0;
+  const cleanCount = room_statuses.cleaning || 0;
+  const maintCount = room_statuses.maintenance || 0;
+
+  const availPct = Math.round((availCount / safeTotal) * 100);
+  const occPct = Math.round((occCount / safeTotal) * 100);
+  const cleanPct = Math.round((cleanCount / safeTotal) * 100);
+  const maintPct = Math.round((maintCount / safeTotal) * 100);
+
   return (
-    <div className="space-y-8">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-8 rounded-3xl text-white shadow-xl">
-        <div className="space-y-1">
-          <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-bold backdrop-blur-sm">
-            <Hotel className="w-3.5 h-3.5" />
-            <span>The Royal Nusantara Resort & Luxury Suites</span>
+    <div className="space-y-8 font-sans text-stone-800">
+      {/* Executive Briefing Header */}
+      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 shadow-xs flex flex-col lg:flex-row justify-between lg:items-center gap-6">
+        <div className="space-y-1.5">
+          <div className="flex items-center space-x-2 text-xs text-amber-950 font-medium">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Front Desk System Aktif</span>
+            <span>&bull;</span>
+            <span className="text-stone-500 font-light">{formattedToday}</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black">Front Desk & Hotel Overview</h1>
-          <p className="text-slate-300 text-xs sm:text-sm max-w-xl">
-            Monitoring okupansi kamar, kedatangan & keberangkatan tamu hari ini
-            {isSuperAdmin ? ', serta pendapatan Midtrans.' : '.'}
+          <h1 className="font-serif text-2xl sm:text-3xl font-normal text-stone-900">
+            Operasional & Reservasi Hotel
+          </h1>
+          <p className="text-xs text-stone-500 font-light max-w-xl">
+            Ikhtisar harian pergerakan tamu, ketersediaan unit fisik, dan kesiapan kamar resort.
           </p>
         </div>
 
-        <div className="flex items-center space-x-3 self-start sm:self-auto">
+        {/* Operational Quick Action Shortcuts */}
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
             to="/admin/bookings"
-            className="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-md transition"
+            className="px-4 py-2.5 bg-stone-900 hover:bg-amber-950 text-white rounded-xl text-xs font-medium transition shadow-xs flex items-center space-x-1.5"
           >
-            Check-In Tamu
+            <LogIn className="w-3.5 h-3.5 text-amber-300" />
+            <span>Check-In Tamu</span>
+          </Link>
+          <Link
+            to="/admin/customers"
+            className="px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs font-medium transition border border-stone-200/60 flex items-center space-x-1.5"
+          >
+            <Search className="w-3.5 h-3.5 text-stone-500" />
+            <span>Cari Tamu</span>
           </Link>
           <Link
             to="/admin/rooms"
-            className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition border border-slate-700"
+            className="px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs font-medium transition border border-stone-200/60 flex items-center space-x-1.5"
           >
-            Status Kamar
+            <DoorOpen className="w-3.5 h-3.5 text-stone-500" />
+            <span>Inventaris Kamar</span>
           </Link>
         </div>
       </div>
 
-      {/* Hotel Front Desk Key Metrics */}
-      <div
-        className={`grid grid-cols-1 sm:grid-cols-2 gap-5 ${
-          isSuperAdmin ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
-        }`}
-      >
-        {/* Occupancy Rate */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-              Tingkat Okupansi
-            </span>
-            <p className="text-3xl font-black text-amber-700 mt-1">{occupancy_rate}%</p>
-            <span className="text-xs text-slate-500 font-semibold mt-1 block">
-              {occupied_rooms} dari {total_rooms} kamar terisi
-            </span>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
-            <Hotel className="w-6 h-6" />
-          </div>
+      {/* Today at a Glance: 4 Core Operational Signs */}
+      <div>
+        <div className="text-xs font-medium text-stone-500 uppercase tracking-wider mb-3 px-1">
+          Today at a Glance · Parameter Kunci Hari Ini
         </div>
-
-        {/* Arrivals Today */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-              Kedatangan Hari Ini
-            </span>
-            <p className="text-3xl font-black text-emerald-600 mt-1">{expected_arrivals_today}</p>
-            <span className="text-xs text-slate-500 font-semibold mt-1 block">
-              Tamu terkonfirmasi siap check-in
-            </span>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <LogIn className="w-6 h-6" />
-          </div>
-        </div>
-
-        {/* Departures Today */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-              Keberangkatan Hari Ini
-            </span>
-            <p className="text-3xl font-black text-rose-600 mt-1">{expected_departures_today}</p>
-            <span className="text-xs text-slate-500 font-semibold mt-1 block">
-              Jadwal check-out (12:00)
-            </span>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
-            <LogOut className="w-6 h-6" />
-          </div>
-        </div>
-
-        {/* Total Revenue (super admin only) */}
-        {isSuperAdmin && (
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Arrivals */}
+          <div className="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-xs flex items-start justify-between">
             <div>
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                Total Revenue Lunas
+              <span className="text-xs text-stone-500 font-light block">
+                Arrivals (Kedatangan)
               </span>
-              <p className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
-                {formatRupiah(total_revenue)}
+              <p className="font-serif text-3xl font-normal text-stone-900 mt-1">
+                {expected_arrivals_today}
               </p>
-              <span className="text-xs text-slate-500 font-semibold mt-1 block">
-                Pembayaran Midtrans & QRIS
+              <span className="text-[11px] text-stone-500 font-light mt-1 block">
+                Tamu siap proses check-in
               </span>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <CreditCard className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-900 border border-amber-200/60 flex items-center justify-center shrink-0">
+              <LogIn className="w-5 h-5 text-amber-800" />
             </div>
           </div>
-        )}
+
+          {/* Departures */}
+          <div className="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-xs flex items-start justify-between">
+            <div>
+              <span className="text-xs text-stone-500 font-light block">
+                Departures (Keberangkatan)
+              </span>
+              <p className="font-serif text-3xl font-normal text-stone-900 mt-1">
+                {expected_departures_today}
+              </p>
+              <span className="text-[11px] text-stone-500 font-light mt-1 block">
+                Batas check-out jam 12:00
+              </span>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-stone-100 text-stone-700 border border-stone-200/60 flex items-center justify-center shrink-0">
+              <LogOut className="w-5 h-5 text-stone-600" />
+            </div>
+          </div>
+
+          {/* In-House Guests */}
+          <div className="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-xs flex items-start justify-between">
+            <div>
+              <span className="text-xs text-stone-500 font-light block">
+                In-House (Sedang Menginap)
+              </span>
+              <p className="font-serif text-3xl font-normal text-stone-900 mt-1">
+                {currently_checked_in || occupied_rooms}
+              </p>
+              <span className="text-[11px] text-stone-500 font-light mt-1 block">
+                Okupansi saat ini: {occupancy_rate}%
+              </span>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-stone-900 text-amber-300 border border-amber-500/20 flex items-center justify-center shrink-0">
+              <Users className="w-5 h-5 text-amber-400" />
+            </div>
+          </div>
+
+          {/* Rooms to Clean */}
+          <div className="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-xs flex items-start justify-between">
+            <div>
+              <span className="text-xs text-stone-500 font-light block">
+                Rooms to Clean (Housekeeping)
+              </span>
+              <p className="font-serif text-3xl font-normal text-amber-950 mt-1">
+                {cleanCount}
+              </p>
+              <span className="text-[11px] text-stone-500 font-light mt-1 block">
+                Unit menunggu pembersihan
+              </span>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-900 border border-amber-200/60 flex items-center justify-center shrink-0">
+              <Sparkles className="w-5 h-5 text-amber-800" />
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Housekeeping & Room Status Distribution */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-        <div className="flex justify-between items-center">
+      {/* Visual Occupancy Map & Housekeeping Progress */}
+      <div className="bg-white p-6 rounded-2xl border border-stone-200/80 shadow-xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="font-black text-slate-900 text-sm">Status Inventaris Kamar (Housekeeping)</h3>
-            <p className="text-xs text-slate-400">Kondisi seluruh unit fisik saat ini</p>
+            <h2 className="font-serif text-lg font-normal text-stone-900">
+              Kondisi Fisik & Distribusi Unit Kamar
+            </h2>
+            <p className="text-xs text-stone-500 font-light">
+              Total {total_rooms} unit kamar terdaftar dalam sistem resort
+            </p>
           </div>
-          <Link to="/admin/rooms" className="text-xs font-bold text-amber-700 hover:underline">
-            Kelola Inventaris Kamar →
+          <Link
+            to="/admin/rooms"
+            className="text-xs font-medium text-stone-800 hover:text-amber-950 transition inline-flex items-center space-x-1"
+          >
+            <span>Buka Matriks Kamar</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-            <span className="text-[11px] font-bold text-emerald-800 uppercase block">Kamar Tersedia</span>
-            <span className="text-2xl font-black text-emerald-900 mt-1 block">
-              {room_statuses.available || 0}
-            </span>
-            <span className="text-[10px] text-emerald-700">Bersih & siap diisi</span>
-          </div>
+        {/* Multi-segment Visual Progress Bar */}
+        <div className="w-full h-3.5 bg-stone-100 rounded-full overflow-hidden flex shadow-inner">
+          <div
+            style={{ width: `${availPct}%` }}
+            className="bg-emerald-600 transition-all duration-500"
+            title={`Tersedia: ${availCount} unit (${availPct}%)`}
+          />
+          <div
+            style={{ width: `${occPct}%` }}
+            className="bg-stone-900 transition-all duration-500"
+            title={`Terisi: ${occCount} unit (${occPct}%)`}
+          />
+          <div
+            style={{ width: `${cleanPct}%` }}
+            className="bg-amber-500 transition-all duration-500"
+            title={`Pembersihan: ${cleanCount} unit (${cleanPct}%)`}
+          />
+          <div
+            style={{ width: `${maintPct}%` }}
+            className="bg-rose-500 transition-all duration-500"
+            title={`Maintenance: ${maintCount} unit (${maintPct}%)`}
+          />
+        </div>
 
-          <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200">
-            <span className="text-[11px] font-bold text-blue-800 uppercase block">Terisi (Occupied)</span>
-            <span className="text-2xl font-black text-blue-900 mt-1 block">
-              {room_statuses.occupied || 0}
-            </span>
-            <span className="text-[10px] text-blue-700">Tamu sedang menginap</span>
+        {/* Status Indicators */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+          <div className="p-3 bg-stone-50 rounded-xl border border-stone-200/60 flex items-center space-x-3">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
+            <div>
+              <span className="text-xs text-stone-500 font-light block">Kamar Siap / Bersih</span>
+              <span className="text-sm font-semibold text-stone-900">{availCount} Unit</span>
+            </div>
           </div>
-
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200">
-            <span className="text-[11px] font-bold text-amber-800 uppercase block">Pembersihan (Cleaning)</span>
-            <span className="text-2xl font-black text-amber-900 mt-1 block">
-              {room_statuses.cleaning || 0}
-            </span>
-            <span className="text-[10px] text-amber-700">Housekeeping bertugas</span>
+          <div className="p-3 bg-stone-50 rounded-xl border border-stone-200/60 flex items-center space-x-3">
+            <span className="w-2.5 h-2.5 rounded-full bg-stone-900 shrink-0"></span>
+            <div>
+              <span className="text-xs text-stone-500 font-light block">Terisi Tamu</span>
+              <span className="text-sm font-semibold text-stone-900">{occCount} Unit</span>
+            </div>
           </div>
-
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200">
-            <span className="text-[11px] font-bold text-rose-800 uppercase block">Maintenance</span>
-            <span className="text-2xl font-black text-rose-900 mt-1 block">
-              {room_statuses.maintenance || 0}
-            </span>
-            <span className="text-[10px] text-rose-700">Perbaikan fasilitas</span>
+          <div className="p-3 bg-stone-50 rounded-xl border border-stone-200/60 flex items-center space-x-3">
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+            <div>
+              <span className="text-xs text-stone-500 font-light block">Pembersihan</span>
+              <span className="text-sm font-semibold text-stone-900">{cleanCount} Unit</span>
+            </div>
+          </div>
+          <div className="p-3 bg-stone-50 rounded-xl border border-stone-200/60 flex items-center space-x-3">
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
+            <div>
+              <span className="text-xs text-stone-500 font-light block">Perbaikan</span>
+              <span className="text-sm font-semibold text-stone-900">{maintCount} Unit</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Revenue Trend Chart & Recent Bookings */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Chart (super admin only) */}
-        {isSuperAdmin && (
-        <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-black text-slate-900 text-sm">Tren Pendapatan 7 Hari Terakhir</h3>
-              <p className="text-xs text-slate-400">Total nilai transaksi kamar & add-on terverifikasi lunas</p>
-            </div>
-            <TrendingUp className="w-4 h-4 text-amber-600" />
-          </div>
-
-          <div className="h-64 w-full pt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={revenue_trend}>
-                <defs>
-                  <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#d97706" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#d97706" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="label" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                <YAxis
-                  tick={{ fontSize: 10 }}
-                  tickLine={false}
-                  axisLine={false}
-                  tickFormatter={(v) => `Rp ${(v / 1000000).toFixed(1)}jt`}
-                />
-                <Tooltip
-                  formatter={(val) => [formatRupiah(val), 'Pendapatan']}
-                  contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="revenue"
-                  stroke="#d97706"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#colorRevenue)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-        )}
-
-        {/* Recent Bookings List */}
+      {/* Front Desk Recent Activity & Financials (Clearly Separated) */}
+      <div className={`grid grid-cols-1 gap-6 ${isSuperAdmin ? 'lg:grid-cols-12' : ''}`}>
+        {/* Recent Front Desk Activity List */}
         <div
-          className={`bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between ${
-            isSuperAdmin ? '' : 'lg:col-span-3'
+          className={`bg-white p-6 rounded-2xl border border-stone-200/80 shadow-xs space-y-4 ${
+            isSuperAdmin ? 'lg:col-span-7' : ''
           }`}
         >
-          <div>
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="font-black text-slate-900 text-sm">Reservasi Terbaru</h3>
-              <Link to="/admin/bookings" className="text-xs text-amber-700 font-bold hover:underline">
-                Lihat Semua
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="font-serif text-lg font-normal text-stone-900">
+                Aktivitas Reservasi Terbaru
+              </h2>
+              <p className="text-xs text-stone-500 font-light">
+                Daftar pesanan kamar masuk yang perlu perhatian front desk
+              </p>
+            </div>
+            <Link
+              to="/admin/bookings"
+              className="text-xs font-medium text-stone-800 hover:text-amber-950 transition"
+            >
+              Lihat Semua &rarr;
+            </Link>
+          </div>
+
+          <div className="space-y-2.5 pt-1">
+            {recentBookings.length === 0 ? (
+              <p className="text-xs text-stone-400 py-8 text-center font-light">
+                Belum ada aktivitas reservasi baru.
+              </p>
+            ) : (
+              recentBookings.slice(0, 5).map((b) => {
+                const cfg =
+                  BOOKING_STATUS_CONFIG[b.status] || BOOKING_STATUS_CONFIG.PENDING_PAYMENT;
+                return (
+                  <div
+                    key={b.id}
+                    className="p-3.5 rounded-xl bg-stone-50/80 hover:bg-stone-100/60 border border-stone-200/60 flex items-center justify-between text-xs transition"
+                  >
+                    <div>
+                      <div className="font-medium text-stone-900">
+                        {b.room_type?.name || 'Luxury Suite'}
+                      </div>
+                      <div className="text-[11px] text-stone-500 font-light mt-0.5">
+                        {b.customer_name} &bull; Check-in: {formatDate(b.check_in_date)}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span
+                        className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${cfg.bg} ${cfg.text} ${cfg.border}`}
+                      >
+                        {cfg.label}
+                      </span>
+                      <div className="text-xs font-medium text-stone-900 mt-1">
+                        {formatRupiah(b.total_amount)}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Super Admin Financial & Revenue Summary (Separated from Front Desk) */}
+        {isSuperAdmin && (
+          <div className="lg:col-span-5 bg-white p-6 rounded-2xl border border-stone-200/80 shadow-xs space-y-4">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="text-xs text-stone-500 font-light block">
+                  Total Pendapatan Terverifikasi
+                </span>
+                <p className="font-serif text-2xl font-normal text-stone-900 mt-1">
+                  {formatRupiah(total_revenue)}
+                </p>
+              </div>
+              <Link
+                to="/admin/reports"
+                className="text-xs font-medium text-stone-800 hover:text-amber-950 transition"
+              >
+                Laporan &rarr;
               </Link>
             </div>
 
-            <div className="space-y-3">
-              {recent_bookings.length === 0 ? (
-                <p className="text-xs text-slate-400 py-6 text-center">Belum ada reservasi masuk.</p>
-              ) : (
-                recent_bookings.map((b) => {
-                  const cfg = BOOKING_STATUS_CONFIG[b.status] || BOOKING_STATUS_CONFIG.PENDING_PAYMENT;
-                  return (
-                    <div
-                      key={b.id}
-                      className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs"
-                    >
-                      <div>
-                        <div className="font-bold text-slate-900">
-                          {b.room_type?.name || 'Luxury Suite'}
-                        </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
-                          {b.customer_name} • {formatDate(b.check_in_date)}
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${cfg.bg} ${cfg.text} ${cfg.border}`}>
-                          {cfg.label}
-                        </span>
-                        <div className="text-[11px] font-bold text-slate-900 mt-1">
-                          {formatRupiah(b.total_amount)}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
+            <div className="pt-2">
+              <span className="text-[11px] font-medium text-stone-500 uppercase tracking-wider block mb-2">
+                Tren Pendapatan 7 Hari Terakhir
+              </span>
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={revenueTrend}>
+                    <defs>
+                      <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#1c1917" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#1c1917" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f5f5f4" />
+                    <XAxis dataKey="label" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                    <YAxis
+                      tick={{ fontSize: 9 }}
+                      tickLine={false}
+                      axisLine={false}
+                      tickFormatter={(v) => `Rp ${(v / 1000000).toFixed(0)}jt`}
+                    />
+                    <Tooltip
+                      formatter={(val) => [formatRupiah(val), 'Pendapatan']}
+                      contentStyle={{
+                        borderRadius: 12,
+                        border: '1px solid #e7e5e4',
+                        fontSize: 12,
+                        backgroundColor: '#ffffff',
+                      }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="revenue"
+                      stroke="#292524"
+                      strokeWidth={2}
+                      fillOpacity={1}
+                      fill="url(#colorRevenue)"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           </div>
-
-          <Link
-            to="/admin/bookings"
-            className="w-full mt-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold text-center block transition"
-          >
-            Buka Front Desk PMS
-          </Link>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import { serviceService } from '../../services/serviceService';
 import { formatRupiah, formatRoomCapacity, formatRoomSize } from '../../utils/format';
 import RoomImage from '../../components/common/RoomImage';
@@ -24,6 +25,7 @@ import {
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const [hotel, setHotel] = useState(null);
   const [roomTypes, setRoomTypes] = useState([]);
   const [extraServices, setExtraServices] = useState([]);
@@ -84,205 +86,255 @@ export default function HomePage() {
     ? roomTypes
     : roomTypes?.room_types || roomTypes?.data || [];
 
+  const nights = Math.max(
+    1,
+    Math.round((new Date(checkOut).getTime() - new Date(checkIn).getTime()) / 86400000)
+  );
+
   return (
-    <div className="space-y-20 pb-24">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-amber-950 text-white pt-16 pb-32">
-        {/* Background glow overlay */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent pointer-events-none"></div>
+    <div className="space-y-24 pb-24 font-sans text-stone-800">
+      {/* Cinematic Hero Section */}
+      <section className="relative min-h-[82vh] flex items-center justify-center overflow-hidden bg-stone-950 text-white pt-20 pb-28">
+        {/* Full-bleed photography with local fallback */}
+        <div className="absolute inset-0 z-0 bg-[#111722]">
+          <img
+            src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=2000&q=85"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = '/hero-fallback.svg';
+            }}
+            alt="The Royal Nusantara Resort Panorama"
+            className="w-full h-full object-cover scale-105"
+            fetchPriority="high"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/60 to-stone-950/40" />
+        </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center max-w-3xl mx-auto space-y-5">
-            <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30 backdrop-blur-md">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              <span>Satu-satunya Luxury 5-Star Beachfront Resort di Nusa Dua</span>
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-6">
+          <div className="inline-flex items-center space-x-3 text-amber-200/90 text-xs tracking-widest uppercase font-medium">
+            <span className="w-8 h-[1px] bg-amber-400/60" />
+            <span>Nusa Dua · Bali</span>
+            <span className="w-8 h-[1px] bg-amber-400/60" />
+          </div>
+
+          <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-normal tracking-tight text-stone-100 leading-[1.12]">
+            Ketenangan Abadi di <span className="italic font-normal text-amber-200">Pesisir Samudra</span>
+          </h1>
+
+          <p className="font-light text-stone-300 text-sm sm:text-base leading-relaxed max-w-xl mx-auto">
+            Koleksi suite privat dengan panorama laut lepas Nusa Dua, kolam renang infinity tepi tebing, dan sentuhan pelayanan butler personal 24 jam.
+          </p>
+
+          {/* Trust Indicators Strip */}
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 pt-1 text-xs text-stone-300">
+            <div className="flex items-center space-x-1.5">
+              <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+              <span className="font-medium text-stone-100">4.9 / 5.0</span>
+              <span className="text-stone-400 font-light">(1.200+ Tamu Terverifikasi)</span>
             </div>
-
-            <h1 className="text-4xl sm:text-6xl font-black tracking-tight leading-tight text-white">
-              Ketenangan Sempurna & Kemewahan Tak Tertandingi
-            </h1>
-
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto">
-              {hotel?.description ||
-                'Nikmati pengalaman menginap berkelas dunia dengan panorama samudera lepas, layanan butler privat 24 jam, dan suite arsitektur nusantara modern.'}
-            </p>
-
-            {/* Quick Badges */}
-            <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-amber-200/90 pt-2">
-              <span className="flex items-center space-x-1.5">
-                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                <span className="font-bold">5.0 Star Resort</span>
-              </span>
-              <span>•</span>
-              <span className="flex items-center space-x-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>Garansi Ketersediaan Real-Time</span>
-              </span>
-              <span>•</span>
-              <span className="flex items-center space-x-1.5">
-                <CheckCircle2 className="w-4 h-4 text-amber-400" />
-                <span>Instant QRIS Midtrans</span>
-              </span>
+            <div className="hidden sm:inline text-stone-600">&bull;</div>
+            <div className="flex items-center space-x-1.5">
+              <ShieldCheck className="w-4 h-4 text-amber-400" />
+              <span className="font-medium text-stone-100">Best Direct Rate Guarantee</span>
+            </div>
+            <div className="hidden sm:inline text-stone-600">&bull;</div>
+            <div className="flex items-center space-x-1.5">
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              <span className="font-medium text-stone-100">Konfirmasi Waktu-Nyata</span>
             </div>
           </div>
 
-          {/* Hotel Booking Search Bar Card */}
-          <div className="mt-12 max-w-5xl mx-auto bg-white rounded-3xl p-6 sm:p-8 text-slate-800 shadow-2xl border border-slate-100">
-            <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-              <div>
-                <label className="block text-xs font-black text-slate-500 uppercase tracking-wider mb-2">
-                  Check-In
-                </label>
-                <div className="relative">
-                  <Calendar className="w-4 h-4 text-amber-600 absolute left-3.5 top-3.5 pointer-events-none" />
-                  <input
-                    type="date"
-                    min={today}
-                    value={checkIn}
-                    onChange={(e) => {
-                      setCheckIn(e.target.value);
-                      if (e.target.value >= checkOut) {
-                        const nextD = new Date(e.target.value);
-                        nextD.setDate(nextD.getDate() + 1);
-                        setCheckOut(nextD.toISOString().split('T')[0]);
-                      }
-                    }}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none"
-                    required
-                  />
+          {/* Unified Compact Search Dock */}
+          <div className="pt-6 max-w-4xl mx-auto">
+            <div className="bg-white/95 backdrop-blur-md rounded-2xl p-3 sm:p-4 text-stone-800 shadow-xl border border-stone-200/80">
+              <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
+                <div className="text-left px-2">
+                  <label htmlFor="home-checkin" className="block text-[11px] font-medium text-stone-500 mb-1">
+                    Check-In
+                  </label>
+                  <div className="relative flex items-center">
+                    <Calendar className="w-4 h-4 text-amber-900 absolute left-3 pointer-events-none" />
+                    <input
+                      id="home-checkin"
+                      type="date"
+                      min={today}
+                      value={checkIn}
+                      onChange={(e) => {
+                        setCheckIn(e.target.value);
+                        if (e.target.value >= checkOut) {
+                          const nextD = new Date(e.target.value);
+                          nextD.setDate(nextD.getDate() + 1);
+                          setCheckOut(nextD.toISOString().split('T')[0]);
+                        }
+                      }}
+                      className="w-full pl-9 pr-2.5 py-2.5 bg-stone-50 hover:bg-stone-100/80 border border-stone-200/80 rounded-xl text-xs font-medium text-stone-800 focus:ring-1 focus:ring-amber-800 focus:outline-none transition cursor-pointer"
+                      required
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-black text-slate-500 uppercase tracking-wider mb-2">
-                  Check-Out
-                </label>
-                <div className="relative">
-                  <Calendar className="w-4 h-4 text-amber-600 absolute left-3.5 top-3.5 pointer-events-none" />
-                  <input
-                    type="date"
-                    min={checkIn}
-                    value={checkOut}
-                    onChange={(e) => setCheckOut(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none"
-                    required
-                  />
+                <div className="text-left px-2 sm:border-l sm:border-stone-200/60">
+                  <div className="flex justify-between items-center mb-1">
+                    <label htmlFor="home-checkout" className="block text-[11px] font-medium text-stone-500">
+                      Check-Out
+                    </label>
+                    <span className="text-[10px] text-amber-900 font-medium bg-amber-50 px-1.5 py-0.2 rounded">
+                      {nights} Malam
+                    </span>
+                  </div>
+                  <div className="relative flex items-center">
+                    <Calendar className="w-4 h-4 text-amber-900 absolute left-3 pointer-events-none" />
+                    <input
+                      id="home-checkout"
+                      type="date"
+                      min={checkIn}
+                      value={checkOut}
+                      onChange={(e) => setCheckOut(e.target.value)}
+                      className="w-full pl-9 pr-2.5 py-2.5 bg-stone-50 hover:bg-stone-100/80 border border-stone-200/80 rounded-xl text-xs font-medium text-stone-800 focus:ring-1 focus:ring-amber-800 focus:outline-none transition cursor-pointer"
+                      required
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-black text-slate-500 uppercase tracking-wider mb-2">
-                  Jumlah Tamu
-                </label>
-                <div className="relative">
-                  <Users className="w-4 h-4 text-amber-600 absolute left-3.5 top-3.5 pointer-events-none" />
-                  <select
-                    value={`${adults}-${children}`}
-                    onChange={(e) => {
-                      const [a, c] = e.target.value.split('-').map(Number);
-                      setAdults(a);
-                      setChildren(c);
-                    }}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none cursor-pointer"
+                <div className="text-left px-2 sm:border-l sm:border-stone-200/60">
+                  <label htmlFor="home-guests" className="block text-[11px] font-medium text-stone-500 mb-1">
+                    Kamar & Tamu
+                  </label>
+                  <div className="relative flex items-center">
+                    <Users className="w-4 h-4 text-amber-900 absolute left-3 pointer-events-none" />
+                    <select
+                      id="home-guests"
+                      value={`${adults}-${children}`}
+                      onChange={(e) => {
+                        const [a, c] = e.target.value.split('-').map(Number);
+                        setAdults(a);
+                        setChildren(c);
+                      }}
+                      className="w-full pl-9 pr-2.5 py-2.5 bg-stone-50 hover:bg-stone-100/80 border border-stone-200/80 rounded-xl text-xs font-medium text-stone-800 focus:ring-1 focus:ring-amber-800 focus:outline-none transition cursor-pointer"
+                    >
+                      <option value="1-0">1 Dewasa</option>
+                      <option value="2-0">2 Dewasa</option>
+                      <option value="2-1">2 Dewasa, 1 Anak</option>
+                      <option value="2-2">2 Dewasa, 2 Anak</option>
+                      <option value="3-0">3 Dewasa</option>
+                      <option value="4-2">4 Dewasa, 2 Anak</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="px-1 sm:pt-4">
+                  <button
+                    type="submit"
+                    aria-label="Cek ketersediaan kamar hotel"
+                    className="w-full py-3 px-5 bg-stone-900 hover:bg-amber-950 text-white font-medium text-xs rounded-xl shadow-xs transition duration-200 flex items-center justify-center space-x-2 cursor-pointer"
                   >
-                    <option value="1-0">1 Dewasa</option>
-                    <option value="2-0">2 Dewasa</option>
-                    <option value="2-1">2 Dewasa, 1 Anak</option>
-                    <option value="2-2">2 Dewasa, 2 Anak</option>
-                    <option value="3-0">3 Dewasa</option>
-                    <option value="4-2">4 Dewasa, 2 Anak (Suite / Villa)</option>
-                  </select>
+                    <span>Cari Kamar</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-              </div>
-
-              <div>
-                <button
-                  type="submit"
-                  className="w-full py-3.5 px-6 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-black rounded-2xl shadow-lg shadow-amber-600/30 transition transform hover:-translate-y-0.5 text-xs flex items-center justify-center space-x-2"
-                >
-                  <span>Cari Ketersediaan</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Hotel Highlights / Value Proposition */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
-              <Waves className="w-6 h-6" />
+      {/* Editorial Storytelling Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Left Column: Narrative */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center space-x-2">
+              <span className="w-6 h-[1px] bg-amber-800" />
+              <span className="text-[11px] font-semibold text-amber-900 uppercase tracking-[0.25em]">
+                The Sanctuary Experience
+              </span>
             </div>
-            <h3 className="font-bold text-slate-900 text-base">Beachfront & Private Pool</h3>
-            <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-              Akses langsung ke pasir putih Nusa Dua dan kolam renang infinity dengan pemandangan matahari terbenam.
+
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-stone-900 leading-[1.2]">
+              Harmoni Kemewahan & Tradisi Nusantara
+            </h2>
+
+            <p className="text-stone-600 text-sm sm:text-base leading-relaxed font-light">
+              Tersembunyi di pesisir Nusa Dua yang tenang, The Royal Nusantara merayakan kemurnian lanskap tropis Bali melalui arsitektur kayu jati pilihan, panorama tanpa batas ke samudra Hindia, dan ketenangan yang meremajakan jiwa.
             </p>
+
+            <p className="text-stone-600 text-sm leading-relaxed font-light">
+              Mulai dari sarapan apung privat di kolam renang villa Anda, relaksasi spa holistik tradisional, hingga santapan kuliner pesisir segar dari chef berpengalaman kami - setiap detail dirancang dengan cermat untuk menghadirkan pengalaman menginap tak terlupakan.
+            </p>
+
+            <div className="grid grid-cols-3 gap-6 pt-6 border-t border-stone-200">
+              <div>
+                <span className="font-serif text-2xl sm:text-3xl font-normal text-stone-900 block">100%</span>
+                <span className="text-[10px] text-stone-500 uppercase tracking-widest font-semibold mt-1 block">Beachfront</span>
+              </div>
+              <div>
+                <span className="font-serif text-2xl sm:text-3xl font-normal text-stone-900 block">24 Jam</span>
+                <span className="text-[10px] text-stone-500 uppercase tracking-widest font-semibold mt-1 block">Butler Pribadi</span>
+              </div>
+              <div>
+                <span className="font-serif text-2xl sm:text-3xl font-normal text-stone-900 block inline-flex items-center gap-1">
+                  <span>5.0</span>
+                  <Star className="w-5 h-5 sm:w-6 sm:h-6 fill-amber-500 text-amber-500" aria-hidden="true" />
+                </span>
+                <span className="text-[10px] text-stone-500 uppercase tracking-widest font-semibold mt-1 block">Standard</span>
+              </div>
+            </div>
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
-              <Utensils className="w-6 h-6" />
+          {/* Right Column: Editorial Asymmetric Photo Collage */}
+          <div className="lg:col-span-6 relative">
+            <div className="relative rounded-2xl overflow-hidden shadow-xl aspect-[4/3] bg-stone-900">
+              <img
+                src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=80"
+                alt="Infinity Pool Facing Ocean"
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
             </div>
-            <h3 className="font-bold text-slate-900 text-base">Kuliner Nusantara & Dunia</h3>
-            <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-              Restoran bintang 5 dengan santapan otentik Bali, sarapan apung privat (floating breakfast), dan rooftop lounge.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
-              <ShieldCheck className="w-6 h-6" />
+            {/* Overlapping Floating Photo */}
+            <div className="hidden sm:block absolute -bottom-6 -left-6 w-1/2 aspect-square rounded-2xl overflow-hidden shadow-2xl border-4 border-white bg-stone-800">
+              <img
+                src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=600&q=80"
+                alt="Tropical Private Lounge"
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
             </div>
-            <h3 className="font-bold text-slate-900 text-base">Pasti Bebas Double-Booking</h3>
-            <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-              Mesin ketersediaan dengan date-range overlap lock mengunci kamar pilihan Anda seketika saat reservasi.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
-              <Award className="w-6 h-6" />
-            </div>
-            <h3 className="font-bold text-slate-900 text-base">Layanan Butler 24 Jam</h3>
-            <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-              Tim concierge profesional siap memenuhi segala preferensi Anda mulai dari penjemputan Alphard hingga tur privat.
-            </p>
           </div>
         </div>
       </section>
 
       {/* Featured Suites & Rooms Catalog */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4">
+        <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4 border-b border-stone-200 pb-6">
           <div>
-            <span className="text-xs font-bold text-amber-600 uppercase tracking-widest">
+            <span className="text-[11px] font-semibold text-amber-900 uppercase tracking-[0.25em]">
               Koleksi Kamar & Suite
             </span>
-            <h2 className="text-3xl font-black text-slate-900 mt-1">Pilihan Ruang Menginap Eksklusif</h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-xl">
-              Setiap kamar dirancang dengan interior kayu jati mewah, balkon privat, linen katun Mesir 400-thread, dan teknologi mutakhir.
+            <h2 className="font-serif text-3xl sm:text-4xl font-normal text-stone-900 mt-1">
+              Ruang Menginap Eksklusif
+            </h2>
+            <p className="text-xs sm:text-sm text-stone-500 font-light mt-1 max-w-xl">
+              Setiap suite dirancang dengan interior kayu jati Nusantara, linen sutra katun Mesir, teras balkon pribadi, dan pemandangan laut lepas.
             </p>
           </div>
           <Link
             to="/services"
-            className="inline-flex items-center space-x-2 text-xs font-bold text-amber-700 hover:text-amber-800 self-start sm:self-auto group"
+            className="inline-flex items-center space-x-2 text-xs uppercase tracking-[0.16em] font-semibold text-stone-900 hover:text-amber-800 transition group self-start sm:self-auto"
           >
-            <span>Lihat Semua Tipe ({safeRoomTypes.length})</span>
+            <span>Semua Tipe Kamar ({safeRoomTypes.length})</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
           </Link>
         </div>
 
         {loading ? (
-          <div className="py-20 text-center text-slate-400">
-            <div className="animate-spin rounded-full h-8 w-8 border-2 border-amber-600 border-t-transparent mx-auto mb-2"></div>
+          <div className="py-20 text-center text-stone-400">
+            <div className="animate-spin rounded-full h-8 w-8 border-2 border-stone-800 border-t-transparent mx-auto mb-2"></div>
             Memuat katalog kamar...
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {safeRoomTypes.slice(0, 3).map((room) => {
+            {safeRoomTypes.slice(0, 3).map((room, idx) => {
               const availableSlots = room.available_slots !== undefined 
                 ? room.available_slots 
                 : (room.available_count !== undefined 
@@ -295,34 +347,46 @@ export default function HomePage() {
               return (
               <div
                 key={room.id}
-                className={`room-card bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group ${
+                className={`room-card bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group ${
                   !isAvailable ? 'is-unavailable' : ''
                 }`}
               >
-                {/* Image / Banner (Section 11: blur & label saat tidak tersedia) */}
-                <div className="room-photo-wrap relative h-56 bg-slate-900 overflow-hidden">
+                {/* Image / Banner */}
+                <div className="room-photo-wrap relative h-60 aspect-[16/10] bg-stone-900 overflow-hidden">
                   <RoomImage
                     src={room.image_url || room.featured_image}
                     alt={room.name}
-                    className={`room-photo w-full h-full object-cover transition duration-500 ${
+                    width={400}
+                    height={250}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={idx === 0 ? 'high' : 'auto'}
+                    className={`room-photo w-full h-full object-cover transition duration-700 ${
                       !isAvailable ? 'filter blur-[2px] opacity-75' : 'group-hover:scale-105'
                     }`}
                   />
 
-                  {/* Section 11: Overlay Label Tidak Tersedia */}
+                  {/* Overlay Label Tidak Tersedia */}
                   {!isAvailable && (
-                    <div className="availability-label absolute inset-0 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-                      <span className="px-3.5 py-1.5 bg-rose-600/95 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-xl border border-rose-400/40">
-                        Tidak Tersedia
+                    <div className="availability-label absolute inset-0 bg-stone-950/60 backdrop-blur-[1px] flex items-center justify-center p-4">
+                      <span className="px-3 py-1 bg-rose-700 text-white font-medium text-xs rounded-lg shadow-sm">
+                        Kamar Penuh
                       </span>
                     </div>
                   )}
 
-                  <div className="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-bold text-white flex items-center space-x-1.5">
-                    <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                    <span>Luxury Suite</span>
+                  <div className="absolute top-3.5 left-3.5 bg-stone-950/80 backdrop-blur-md px-3 py-1 rounded-full text-xs font-medium text-amber-200 flex items-center space-x-1.5 shadow-xs">
+                    <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
+                    <span>
+                      {idx === 0
+                        ? 'Best Seller'
+                        : room.name.toLowerCase().includes('ocean')
+                        ? 'Ocean View'
+                        : room.name.toLowerCase().includes('pool')
+                        ? 'Private Pool'
+                        : 'Luxury Suite'}
+                    </span>
                   </div>
-                  <div className="absolute bottom-4 right-4 bg-amber-500/90 text-white text-[11px] font-bold px-3 py-1 rounded-full backdrop-blur-sm">
+                  <div className="absolute bottom-3.5 right-3.5 bg-white/95 backdrop-blur-xs text-stone-800 text-xs font-medium px-2.5 py-1 rounded-lg shadow-xs">
                     {formatRoomSize(room)}
                   </div>
                 </div>
@@ -330,38 +394,30 @@ export default function HomePage() {
                 {/* Details */}
                 <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <h3 className="text-xl font-black text-slate-900 group-hover:text-amber-600 transition">
+                    <div className="flex items-start justify-between gap-2 mb-1.5">
+                      <h3 className="font-serif text-xl sm:text-2xl font-normal text-stone-900 group-hover:text-amber-950 transition">
                         {room.name}
                       </h3>
-                      {!isAvailable && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
-                          Penuh
-                        </span>
-                      )}
                     </div>
-                    <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed font-light">
                       {room.description}
                     </p>
 
-                    <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-slate-600">
-                      <span className="bg-slate-100 px-2.5 py-1 rounded-lg font-medium">
-                        🛏️ {room.bed_type}
-                      </span>
-                      <span className="bg-slate-100 px-2.5 py-1 rounded-lg font-medium">
-                        👥 Max {formatRoomCapacity(room)}
-                      </span>
+                    <div className="mt-3 flex items-center space-x-2 text-xs text-stone-600 font-medium">
+                      <span>🛏️ {room.bed_type}</span>
+                      <span>·</span>
+                      <span>👥 {formatRoomCapacity(room)} Tamu</span>
                     </div>
 
-                    {/* Amenities Icons */}
+                    {/* Amenities Brief */}
                     {room.amenities && room.amenities.length > 0 && (
-                      <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-1.5">
-                        {room.amenities.slice(0, 4).map((amenity) => (
+                      <div className="mt-3 pt-3 border-t border-stone-100 flex flex-wrap gap-1.5">
+                        {room.amenities.slice(0, 3).map((amenity) => (
                           <span
                             key={amenity.id}
-                            className="text-[10px] bg-amber-50 text-amber-800 font-semibold px-2 py-0.5 rounded-md"
+                            className="text-[11px] bg-stone-50 text-stone-600 border border-stone-200/60 font-normal px-2 py-0.5 rounded-md"
                           >
-                            ✓ {amenity.name}
+                            &bull; {amenity.name}
                           </span>
                         ))}
                       </div>
@@ -369,32 +425,40 @@ export default function HomePage() {
                   </div>
 
                   {/* Price and CTA */}
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <div className="pt-4 border-t border-stone-100 flex items-end justify-between gap-3">
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">
+                      <span className="text-[11px] text-stone-400 font-light block">
                         Mulai dari
                       </span>
-                      <span className="text-lg font-black text-slate-900">
-                        {formatRupiah(room.base_price_per_night)}
-                      </span>
-                      <span className="text-[10px] text-slate-500 font-semibold"> / malam</span>
+                      <div className="flex items-baseline space-x-1">
+                        <span className="font-serif text-2xl font-normal text-stone-900">
+                          {formatRupiah(room.base_price_per_night)}
+                        </span>
+                        <span className="text-xs text-stone-500 font-light">/mlm</span>
+                      </div>
                     </div>
 
-                    {isAvailable ? (
-                      <Link
-                        to={`/book/${room.id}?check_in=${checkIn}&check_out=${checkOut}&adults=${adults}&children=${children}`}
-                        className="px-4 py-2.5 bg-slate-900 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm transition"
-                      >
-                        Pesan Suite
-                      </Link>
-                    ) : (
+                    {isAvailable ? (() => {
+                      const bookingUrl = `/book/${room.id}?check_in=${checkIn}&check_out=${checkOut}&adults=${adults}&children=${children}`;
+                      const targetUrl = isAuthenticated ? bookingUrl : `/login?redirect=${encodeURIComponent(bookingUrl)}`;
+                      return (
+                        <Link
+                          to={targetUrl}
+                          aria-label={`Pesan ${room.name} seharga ${formatRupiah(room.base_price_per_night)} per malam`}
+                          className="px-4 py-2.5 bg-stone-900 hover:bg-amber-950 text-white text-xs font-medium rounded-xl shadow-xs transition duration-200 shrink-0 cursor-pointer"
+                        >
+                          Pesan Suite
+                        </Link>
+                      );
+                    })() : (
                       <button
                         type="button"
                         disabled
-                        className="px-4 py-2.5 bg-slate-200 text-slate-500 text-xs font-bold rounded-xl cursor-not-allowed opacity-60"
-                        title="Mohon maaf kamar sudah dibooking orang lain dan sudah tidak tersedia"
+                        aria-label={`Kamar ${room.name} saat ini sudah penuh`}
+                        className="px-4 py-2.5 bg-stone-100 text-stone-400 text-xs font-medium rounded-xl cursor-not-allowed shrink-0"
+                        title="Kamar sudah penuh"
                       >
-                        Kamar Penuh
+                        Penuh
                       </button>
                     )}
                   </div>
@@ -408,15 +472,17 @@ export default function HomePage() {
 
       {/* Extra Services & Experiences */}
       {extraServices.length > 0 && (
-        <section className="bg-amber-50/50 py-16 border-y border-amber-100/80">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <section className="bg-stone-100/70 py-20 border-y border-stone-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="text-center max-w-xl mx-auto space-y-2">
-              <span className="text-xs font-bold text-amber-700 uppercase tracking-widest">
-                Pengalaman Eksklusif
+              <span className="text-[11px] font-semibold text-amber-900 uppercase tracking-[0.25em]">
+                Kurasi Pengalaman
               </span>
-              <h2 className="text-3xl font-black text-slate-900">Layanan Tambahan Mewah</h2>
-              <p className="text-xs sm:text-sm text-slate-600">
-                Lengkapi liburan Anda dengan add-on premium yang dapat langsung Anda pilih saat booking.
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal text-stone-900">
+                Layanan Tambahan Mewah
+              </h2>
+              <p className="text-xs sm:text-sm text-stone-500 font-light">
+                Sempurnakan waktu istirahat Anda dengan pilihan layanan eksklusif yang dapat langsung Anda tentukan saat reservasi.
               </p>
             </div>
 
@@ -424,15 +490,15 @@ export default function HomePage() {
               {extraServices.map((extra) => (
                 <div
                   key={extra.id}
-                  className="bg-white p-6 rounded-2xl border border-amber-200/60 shadow-sm flex items-start space-x-4"
+                  className="bg-white p-6 rounded-2xl border border-stone-200/80 shadow-xs flex items-start space-x-4"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0 font-bold">
-                    <Coffee className="w-6 h-6" />
+                  <div className="w-11 h-11 rounded-xl bg-stone-100 border border-stone-200 text-amber-900 flex items-center justify-center shrink-0">
+                    <Coffee className="w-5 h-5 text-amber-800" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">{extra.name}</h4>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">{extra.description}</p>
-                    <span className="text-xs font-black text-amber-700 mt-2 block">
+                    <h4 className="font-serif text-base font-normal text-stone-900">{extra.name}</h4>
+                    <p className="text-xs text-stone-500 mt-1 leading-relaxed font-light">{extra.description}</p>
+                    <span className="text-xs font-semibold text-amber-900 mt-2 block">
                       +{formatRupiah(extra.price)} ({extra.price_type === 'per_night' ? 'per malam' : 'per masa inap'})
                     </span>
                   </div>
@@ -445,32 +511,32 @@ export default function HomePage() {
 
       {/* Guest Reviews & Hospitality Assurance */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-slate-900 via-amber-950 to-slate-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8">
-          <div className="space-y-4 max-w-xl">
+        <div className="bg-stone-900 border border-stone-800 rounded-3xl p-8 sm:p-14 text-white shadow-xl flex flex-col lg:flex-row items-center justify-between gap-10">
+          <div className="space-y-5 max-w-2xl">
             <div className="flex text-amber-400 space-x-1">
-              <Star className="w-5 h-5 fill-amber-400" />
-              <Star className="w-5 h-5 fill-amber-400" />
-              <Star className="w-5 h-5 fill-amber-400" />
-              <Star className="w-5 h-5 fill-amber-400" />
-              <Star className="w-5 h-5 fill-amber-400" />
+              <Star className="w-4 h-4 fill-amber-400" />
+              <Star className="w-4 h-4 fill-amber-400" />
+              <Star className="w-4 h-4 fill-amber-400" />
+              <Star className="w-4 h-4 fill-amber-400" />
+              <Star className="w-4 h-4 fill-amber-400" />
             </div>
-            <h3 className="text-2xl sm:text-3xl font-black">
-              "Pengalaman menginap paling berkesan dan mewah di Bali."
+            <h3 className="font-serif text-2xl sm:text-3xl font-normal leading-snug text-stone-100">
+              &ldquo;Pengalaman menginap paling berkesan, tenang, dan mewah di pesisir Nusa Dua.&rdquo;
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Proses reservasi sangat cepat dan nyaman. Langsung scan QRIS dari layar ponsel, konfirmasi kamar seketika, dan saat tiba kamar sudah dipersiapkan dengan wangi aromaterapi khas Bali.
+            <p className="text-xs sm:text-sm text-stone-400 leading-relaxed font-light">
+              Proses reservasi sangat cepat dan transparan. Konfirmasi instan, sambutan butler yang sangat hangat, dan saat tiba di suite pemandangan matahari terbenamnya luar biasa indah.
             </p>
-            <div className="pt-2 text-xs font-semibold text-amber-300">
-              — Budi Santoso, Jakarta (Tamu Presidential Suite)
+            <div className="pt-2 text-xs uppercase tracking-wider font-medium text-amber-300/90">
+              &mdash; Budi Santoso &bull; Tamu Presidential Suite
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
+          <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto shrink-0">
             <Link
               to="/services"
-              className="px-8 py-4 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-2xl shadow-lg transition text-center text-xs"
+              className="px-8 py-4 bg-white hover:bg-amber-100 text-stone-950 font-semibold text-xs uppercase tracking-[0.16em] rounded-xl shadow-md transition text-center"
             >
-              Cek Semua Kamar Tersedia
+              Lihat Pilihan Kamar
             </Link>
           </div>
         </div>

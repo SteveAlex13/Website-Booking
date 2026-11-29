@@ -39,6 +39,16 @@ export default function BookingFlowPage() {
   const isStaff = isAuthenticated && !isCustomer; // front desk and super admin cannot book rooms
   const toast = useToast();
 
+  // Wajib Login: tamu harus login terlebih dahulu untuk mengakses form pemesanan kamar
+  useEffect(() => {
+    if (!isAuthenticated) {
+      toast.info('Silakan masuk ke akun Anda terlebih dahulu untuk memesan kamar.');
+      const searchString = searchParams.toString();
+      const currentTarget = `/book/${serviceId}${searchString ? `?${searchString}` : ''}`;
+      navigate(`/login?redirect=${encodeURIComponent(currentTarget)}`, { replace: true });
+    }
+  }, [isAuthenticated, navigate, serviceId, searchParams, toast]);
+
   const today = new Date().toISOString().split('T')[0];
   const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
 
@@ -58,6 +68,15 @@ export default function BookingFlowPage() {
   const [customerEmail, setCustomerEmail] = useState(user?.email || '');
   const [customerPhone, setCustomerPhone] = useState(user?.phone || '');
   const [specialRequests, setSpecialRequests] = useState('');
+
+  // Auto-sync customer contact info if user profile loads
+  useEffect(() => {
+    if (user) {
+      if (!customerName) setCustomerName(user.name || '');
+      if (!customerEmail) setCustomerEmail(user.email || '');
+      if (!customerPhone) setCustomerPhone(user.phone || '');
+    }
+  }, [user]);
 
   // Selected Extras: { [extraId]: quantity }
   const [selectedExtras, setSelectedExtras] = useState({});
@@ -86,6 +105,8 @@ export default function BookingFlowPage() {
 
   // Fetch Room Type, Extra Services & Available Coupons
   useEffect(() => {
+    if (!isAuthenticated) return;
+
     const fetchData = async () => {
       try {
         const [roomRes, extrasRes, couponsRes] = await Promise.allSettled([
@@ -121,7 +142,7 @@ export default function BookingFlowPage() {
       }
     };
     fetchData();
-  }, [serviceId]);
+  }, [serviceId, isAuthenticated]);
 
   // Keep the guest counts inside what this room allows
   useEffect(() => {
@@ -433,11 +454,20 @@ export default function BookingFlowPage() {
     }
   };
 
+  if (!isAuthenticated) {
+    return (
+      <div className="py-32 text-center text-stone-500 space-y-3">
+        <div className="animate-spin rounded-full h-8 w-8 border-2 border-stone-800 border-t-transparent mx-auto"></div>
+        <p className="text-xs uppercase tracking-widest font-medium">Mengarahkan ke halaman masuk...</p>
+      </div>
+    );
+  }
+
   if (loadingRoom) {
     return (
-      <div className="py-32 text-center text-slate-400">
-        <div className="animate-spin rounded-full h-10 w-10 border-2 border-amber-600 border-t-transparent mx-auto mb-3"></div>
-        Menyiapkan detail suite hotel...
+      <div className="py-32 text-center text-stone-500 space-y-3">
+        <div className="animate-spin rounded-full h-8 w-8 border-2 border-stone-800 border-t-transparent mx-auto"></div>
+        <p className="text-xs font-medium">Menyiapkan detail suite hotel...</p>
       </div>
     );
   }
@@ -446,8 +476,8 @@ export default function BookingFlowPage() {
     return (
       <div className="max-w-xl mx-auto py-20 text-center space-y-4">
         <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
-        <h2 className="text-xl font-bold text-slate-800">Tipe Kamar Tidak Ditemukan</h2>
-        <Link to="/services" className="text-amber-600 font-bold hover:underline">
+        <h2 className="font-serif text-xl font-normal text-stone-900">Tipe Kamar Tidak Ditemukan</h2>
+        <Link to="/services" className="text-stone-800 font-medium hover:underline text-xs">
           Kembali ke Koleksi Kamar
         </Link>
       </div>
@@ -470,12 +500,12 @@ export default function BookingFlowPage() {
   const grandTotal = Number(priceCalculation?.grand_total ?? (taxableAmount + taxAndService)) || 0;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 font-sans text-stone-800">
       {/* Back button */}
       <div>
         <Link
           to="/services"
-          className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-amber-700 transition"
+          className="inline-flex items-center space-x-1.5 text-xs font-medium text-stone-500 hover:text-stone-900 transition"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Kembali ke Katalog Kamar</span>

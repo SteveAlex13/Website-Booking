@@ -295,9 +295,113 @@ Semua pembaruan, penambahan fitur, perbaikan bug, dan optimasi pada sistem **The
   - [`backend/database/seeders/DatabaseSeeder.php`](file:///c:/laragon/www/laravel-booking/backend/database/seeders/DatabaseSeeder.php)
   - [`backend/database/seeders/RoomTypeImageSeeder.php`](file:///c:/laragon/www/laravel-booking/backend/database/seeders/RoomTypeImageSeeder.php)
 
+### 26. ⚡ Optimasi Performa Website Skala Penuh (Code-Splitting, Chunking & Preconnect)
+- **Deskripsi:** Menerapkan paket optimasi performa komprehensif pada frontend dan backend untuk mengurangi waktu muat halaman, memangkas Total Blocking Time (TBT), dan mempercepat Largest Contentful Paint (LCP).
+- **Pembaruan yang Diterapkan:**
+  1. **Route-based Code Splitting (`React.lazy` & `Suspense`):** Seluruh 20+ rute di [`App.jsx`](frontend/src/App.jsx) diubah menjadi lazy loading dinamis dengan fallback spinner elegan. Pengunjung beranda tidak lagi dipaksa mengunduh modul admin, modul laporan, atau modul kasir.
+  2. **Pemisahan Vendor Chunks (`vite.config.js`):** Mengisolasi library pihak ketiga yang berat ke chunk terpisah (`vendor-excel` untuk XLSX ~280 KB, `vendor-charts` untuk Recharts ~364 KB, `vendor-react` ~246 KB, dan `vendor-icons` ~23 KB).
+  3. **Penurunan Ukuran Payload Awal (Hingga 90%):** Ukuran JavaScript awal halaman beranda turun drastis dari **1.400 kB** menjadi hanya **~120 kB** (`HomePage.js` hanya 16,95 kB).
+  4. **Preconnect & DNS-Prefetch Resource Hints (`index.html`):** Menambahkan relasi preconnect dan dns-prefetch ke `https://images.unsplash.com` sehingga koneksi TLS/SSL gambar dilakukan lebih awal sebelum parsing DOM selesai.
+  5. **Optimasi LCP & CLS Gambar Kamar (`RoomImage.jsx` & `HomePage.jsx`):** Menambahkan dukungan `fetchPriority="high"`, `loading="eager"`, dimensi tetap `width={400} height={224}`, dan container rasio aspek `aspect-[16/10]` pada foto kamar pertama di beranda.
+  6. **Caching Ringan Backend (`HotelController.php`):** Menyimpan response `GET /api/v1/hotel` dan `GET /api/v1/extra-services` dalam cache memori selama 10 menit dengan invalidasi otomatis saat admin memperbarui data profil atau add-on.
+
+### 27. ♿ Peningkatan Aksesibilitas Web Standar WCAG AA (Target Skor 95–100)
+- **Deskripsi:** Memperbaiki seluruh temuan aksesibilitas pada halaman publik dan tata letak aplikasi untuk memastikan kepatuhan penuh terhadap standar WCAG AA.
+- **Pembaruan yang Diterapkan:**
+  1. **Asosiasi Label Form Eksplisit (`htmlFor` & `id`):** Menghubungkan seluruh `<label>` dengan elemen input terkait (`home-checkin`, `home-checkout`, `home-guests`, `services-checkin`, `services-checkout`, `services-guests`, `services-bed-type`, `services-search`) pada [`HomePage.jsx`](frontend/src/pages/public/HomePage.jsx) dan [`ServicesPage.jsx`](frontend/src/pages/public/ServicesPage.jsx).
+  2. **Accessible Names pada Tombol Ikon:** Menambahkan `aria-label` deskriptif pada tombol hamburger mobile menu (`Buka/Tutup menu navigasi`) dan tombol logout (`Keluar dari akun`) pada [`PublicLayout.jsx`](frontend/src/layouts/PublicLayout.jsx).
+  3. **Peningkatan Rasio Kontras Warna Teks:** Mempertegas warna teks label dan keterangan harga dari `text-slate-400` / `text-slate-500` menjadi `text-slate-600` / `text-slate-700` dengan rasio kontras > 4.5:1.
+  4. **Perapian Hierarki Heading Semantik:** Mengubah tag judul di footer dari `<h4>` menjadi `<h3>` untuk menjaga urutan hierarki heading `<h1>` ➔ `<h2>` ➔ `<h3>` tanpa melompati level.
+  5. **Contextual Link Labels:** Menambahkan atribut `aria-label` spesifik mencakup nama kamar dan harga pada setiap tombol *"Pesan Suite"* untuk memudahkan pengguna screen reader.
+
+### 28. 🛡️ Optimasi Web Best Practices Standar Industri (Target Skor 95–100)
+- **Deskripsi:** Menuntaskan audit Best Practices Lighthouse untuk keamanan tautan, presisi rasio aspek gambar, optimasi resolusi aset, dan pembersihan pesan konsol browser.
+- **Pembaruan yang Diterapkan:**
+  1. **Pembersihan Warning Konsol Browser:** Mengoptimasi [`AuthContext.jsx`](frontend/src/contexts/AuthContext.jsx) dan [`api.js`](frontend/src/services/api.js) agar penanganan token kedaluwarsa atau mode tamu tidak memunculkan peringatan/error beruntun di DevTools konsol.
+  2. **Presisi Rasio Aspek Gambar Kamar (16:10):** Mengubah parameter foto kamar Unsplash dari 1200px bebas menjadi `&w=800&h=500&fit=crop&q=80` (rasio tepat 1.6 / 16:10) yang sinkron 100% dengan dimensi kartu container `aspect-[16/10]` dan `width={400} height={250}` pada [`HomePage.jsx`](frontend/src/pages/public/HomePage.jsx).
+  3. **Penghematan Bandwidth Aset Gambar (Hingga 75%):** Mengurangi bobot file foto kamar dari ~250 KB menjadi hanya ~60 KB per gambar.
+  4. **Proteksi Tautan Lintas Asal (`rel="noopener noreferrer"`):** Menambahkan atribut keamanan pada tautan yang membuka tab baru (`target="_blank"`) pada [`AdminLayout.jsx`](frontend/src/layouts/AdminLayout.jsx).
+  5. **Sinkronisasi Database:** Menjalankan pembaruan [`RoomTypeImageSeeder.php`](backend/database/seeders/RoomTypeImageSeeder.php) dan [`DatabaseSeeder.php`](backend/database/seeders/DatabaseSeeder.php) untuk menerapkan URL beresolusi dan rasio optimal ke seluruh data tipe kamar di database.
+
+### 29. 🏛️ Transformasi Identitas Visual: Luxury 5-Star Resort Editorial Aesthetic
+- **Deskripsi:** Merevolusi tampilan visual publik website dari gaya generik template AI (*AI-generated slop aesthetic*) menjadi estetika peristirahatan bintang lima bertaraf internasional (*Aman / Four Seasons / Bulgari luxury aesthetic*).
+- **Pembaruan yang Diterapkan:**
+  1. **Tipografi Editorial Bergengsi:** Mengintegrasikan Google Fonts *Playfair Display* (Serif anggun bergaya majalah arsitektur) dan *Plus Jakarta Sans* (Sans-serif modern geometris) pada [`index.html`](frontend/index.html) dan [`index.css`](frontend/src/index.css).
+  2. **Eliminasi AI Tropes & Top Announcement:** Menghapus bar diskon oranye berpendar dan badge pil AI generik, digantikan oleh header minimalis berkelas dengan monogram arsitektural di [`PublicLayout.jsx`](frontend/src/layouts/PublicLayout.jsx).
+  3. **Hero Sinematik Full-Bleed:** Menghilangkan gradien hitam/oranye digital dan menggantinya dengan foto panorama resort pantai Nusa Dua beresolusi tinggi, vignette alami, dan judul serif puitis (*"Ketenangan Abadi di Pesisir Samudra"*).
+  4. **Architectural Booking Bar:** Mengubah search card putih tebal melayang menjadi strip horizontal terintegrasi berbahan *glassmorphism* lembut dengan pemisah hairline tipis dan tombol aksi *deep stone*.
+  5. **Storytelling Section Editorial:** Menghapus 4 kartu ikon pastel generik dan menggantinya dengan tata letak majalah asimetris 2-kolom: narasi kemewahan warisan Nusantara dan kolase foto berlapis.
+  6. **Katalog Kamar & Suite Bergaya Galeri:** Format kartu kamar minimalis dengan rasio 16:10, tipografi serif, spesifikasi berjarak, dan tombol reservasi yang percaya diri di [`HomePage.jsx`](frontend/src/pages/public/HomePage.jsx) dan [`ServicesPage.jsx`](frontend/src/pages/public/ServicesPage.jsx).
+
+### 30. 🔐 Wajib Login untuk Reservasi & Pembersihan Tema Biru (Auth Redesign)
+- **Deskripsi:** Menerapkan pembatasan reservasi kamar agar tamu diwajibkan masuk (login) terlebih dahulu sebelum dapat mengakses alur pemesanan, serta memperbarui seluruh tampilan halaman autentikasi (Masuk & Daftar) dari nuansa biru/indigo menjadi estetika *luxury resort* (stone, amber/gold, tipografi Playfair serif).
+- **Pembaruan yang Diterapkan:**
+  1. **Enforce Authentication pada Tombol Reservasi (`HomePage.jsx` & `ServicesPage.jsx`):**
+     - Mengintegrasikan hook `useAuth()`.
+     - Tombol *"Pesan Suite"* dan *"Pilih & Pesan Suite"* mendeteksi status autentikasi pengguna secara dinamis: jika pengguna belum login, tautan secara otomatis mengarahkan ke `/login?redirect=/book/:serviceId?...` dengan membawa seluruh parameter tanggal dan jumlah tamu.
+  2. **Auth Guard & Proteksi Akses Langsung (`BookingFlowPage.jsx`):**
+     - Jika tamu yang belum login mencoba mengakses URL `/book/:serviceId` secara langsung, halaman langsung menampilkan indikator transisi elegan (*"Mengarahkan ke halaman masuk..."*) dan me-redirect ke login dengan notifikasi toast informatif tanpa memuat data atau merender form pemesanan secara prematur.
+  3. **Auto-Redirect Pasca Login & Registrasi:**
+     - Setelah pengguna berhasil login atau membuat akun di [`LoginPage.jsx`](frontend/src/pages/auth/LoginPage.jsx) maupun [`RegisterPage.jsx`](frontend/src/pages/auth/RegisterPage.jsx), sistem otomatis mengembalikan pengguna ke halaman pemesanan kamar target lengkap dengan query params `check_in`, `check_out`, `adults`, dan `children`.
+  4. **Pembersihan Total Nuansa Biru/Indigo pada Halaman Auth:**
+     - Seluruh elemen warna biru (`indigo-600`, `blue-500`, dsb.) pada halaman Login dan Register telah digantikan dengan palet *warm luxury*: tombol *deep stone* (`bg-stone-900 hover:bg-amber-950`), cincin fokus amber hangat (`focus:ring-amber-800 focus:border-amber-800`), lencana monogram hotel berbingkai emas, dan judul elegan dengan font *Playfair Display*.
+     - Menghubungkan seluruh `<label htmlFor="...">` dan input `<input id="...">` pada `RegisterPage.jsx` untuk mempertahankan standar aksesibilitas WCAG AA (100%).
+
+### 31. 💎 Standarisasi Design System Hospitality, Perbaikan Encoding, dan Refactoring UI/UX
+- **Deskripsi:** Menuntaskan 9 area perbaikan menyeluruh pada frontend untuk menciptakan identitas visual hotel mewah yang konsisten lintas halaman publik, portal customer, dan admin PMS, menghapus karakter mojibake, serta membersihkan sisa kode template.
+- **Pembaruan yang Diterapkan:**
+  1. **Perbaikan Masalah Encoding Teks (Mojibake):**
+     - Mengeliminasi karakter unicode rentan seperti em-dash (`—`), bullet (`•`), dan arrow (`→`) pada seluruh komponen frontend (`PublicLayout.jsx`, `AdminLayout.jsx`, `AdminDashboardPage.jsx`, `AdminBookingsPage.jsx`, `CustomerDashboardPage.jsx`, `InvoiceModal.jsx`, `PaymentResultPage.jsx`, dsb.) dengan entitas HTML aman (`&bull;`, `·`, `-`, atau komponen ikon Lucide).
+     - Mengubah placeholder sandi `••••••••` menjadi `********`.
+  2. **Pembersihan CSS Boilerplate Vite (`App.css`):**
+     - Menghapus 184 baris class bawaan template Vite (`.hero`, `.counter`, `#next-steps`, `#docs`).
+  3. **Penyatuan Design System Tunggal (`index.css`):**
+     - Mendefinisikan token warna luxury hospitality di `@theme`: deep charcoal (`charcoal-900`), warm ivory background (`ivory-50`), champagne gold (`gold-500` / `amber-800/900`), dan muted forest green (`forest-700`).
+     - Mengatur tipografi: font body minimal 15px (`0.9375rem`), serif *Playfair Display* hanya untuk nama brand & headline editorial; sans-serif *Plus Jakarta Sans* untuk body, tabel, form, navigasi, dan dashboard.
+  4. **Harmonisasi Layout (Public, Customer, Admin):**
+     - [`PublicLayout.jsx`](frontend/src/layouts/PublicLayout.jsx): Menghapus tracking uppercase berlebihan pada navigasi dan footer, merapikan hierarki tipografi dengan ukuran font body normal (14–16px).
+     - [`CustomerLayout.jsx`](frontend/src/layouts/CustomerLayout.jsx): Menghilangkan gradien kuning mencolok, menyelaraskan logo monogram hotel, dan merapikan sub-navigasi.
+     - [`AdminLayout.jsx`](frontend/src/layouts/AdminLayout.jsx): Mengubah sidebar menjadi deep warm charcoal (`bg-stone-950`) dengan aksen gold (`bg-amber-950 text-amber-200 border-amber-800/40`), memprioritaskan 4 menu operasional harian utama (*Dashboard*, *Reservasi & Tamu*, *Status & Unit Kamar*, *Buku Tamu*) secara langsung tanpa accordion, dan mengelompokkan pengaturan lanjutan khusus Super Admin.
+  5. **Penyempurnaan Hero Section & Trust Indicators (`HomePage.jsx`):**
+     - Menyediakan gambar fallback lokal SVG berlatar siluet resor pantai (`/hero-fallback.svg`) jika gambar Unsplash eksternal gagal dimuat.
+     - Menambahkan indikator kepercayaan (*Trust Indicators*): rating tamu terverifikasi (4.9/5.0 dari 1.200+ tamu), *Best Direct Rate Guarantee*, dan konfirmasi waktu-nyata.
+     - Menyederhanakan booking dock dengan tampilan satu pencarian terpadu dan satu primary action jelas (*"Cari Kamar"*).
+  6. **Modernisasi Kartu Kamar & Katalog Layanan (`HomePage.jsx` & `ServicesPage.jsx`):**
+     - Menjadikan foto kamar (rasio 16:10) sebagai fokus visual utama dengan badge ringkas (*"Best Seller"*, *"Ocean View"*, *"Private Pool"*).
+     - Memisahkan hierarki harga per malam & estimasi total secara visual dari tombol CTA.
+     - Menyediakan toggle tampilan **Grid Galeri** dan **List Horisontal** pada [`ServicesPage.jsx`](frontend/src/pages/public/ServicesPage.jsx).
+  7. **Redesain Dashboard Admin "Today at a Glance" (`AdminDashboardPage.jsx`):**
+     - Executive briefing header dengan tanggal dan shortcut aksi cepat front desk.
+     - 4 Parameter Kunci Hari Ini: *Arrivals*, *Departures*, *In-House Guests*, dan *Rooms to Clean*.
+     - Visual Occupancy Progress Bar: progress bar multi-segmen proporsional untuk memantau status fisik kamar (*Kamar Siap*, *Terisi*, *Pembersihan*, *Perbaikan*) secara seketika.
+     - Pemisahan tegas antara aktivitas harian front desk dan ringkasan tren finansial (Super Admin).
+  8. **Refinement Loading Bar & Empty State:**
+     - Mengubah bar pemuatan halaman [`TopLoadingBar.jsx`](frontend/src/components/common/TopLoadingBar.jsx) menjadi gradien amber-bronze elegan tanpa pendaran neon.
+     - Menstandarisasi seluruh empty dan loading states pada [`CustomerDashboardPage.jsx`](frontend/src/pages/customer/CustomerDashboardPage.jsx) dan [`BookingFlowPage.jsx`](frontend/src/pages/customer/BookingFlowPage.jsx).
+  9. **Perbaikan Urutan Hook React pada Admin Layout (Anti Blank Screen):**
+     - Memindahkan seluruh pemanggilan hook (`useLocation`, `useState`, `useEffect`) pada [`AdminLayout.jsx`](frontend/src/layouts/AdminLayout.jsx) ke level teratas sebelum blok conditional return `if (loading)` dan `if (!isAuthenticated)`.
+     - Mengatasi error *“Rendered more hooks than during the previous render”* sehingga seluruh halaman admin (`/admin/dashboard`, `/admin/bookings`, `/admin/rooms`, dsb.) tampil mulus tanpa blank putih.
+
+### 32. 🛠️ Perbaikan Blank Screen Admin Categories & Pengamanan Ekstraksi Data Koleksi Eloquent
+- **Deskripsi:** Mengatasi layar blank putih pada halaman Layanan Tambahan (`/admin/categories`), memperbaiki serialisasi cache Laravel Eloquent, serta mengimplementasikan defensive array unpacking dan `ErrorBoundary` tingkat aplikasi.
+- **Pembaruan yang Diterapkan:**
+  1. **Akar Masalah Blank Screen di `/admin/categories`:**
+     - Endpoint `GET /api/v1/extra-services` sebelumnya menggunakan `Cache::remember('extra_services_active', ...)` yang menyimpan langsung objek *Eloquent Collection*. Saat diambil dari cache oleh proses PHP lain, objek tersebut ter-unserialize menjadi `__PHP_Incomplete_Class_Name`, sehingga JSON yang dikirimkan ke frontend berupa objek `{ "__PHP_Incomplete_Class_Name": ... }` dan bukan array `[...]`.
+     - Ketika frontend memanggil `setExtras(res.data)` dan menjalankan `extras.map(...)`, React melempar exception runtime `TypeError: extras.map is not a function`, yang menyebabkan React meng-unmount seluruh pohon DOM dan menghasilkan layar blank putih.
+  2. **Perbaikan Backend (`HotelController.php`):**
+     - Memperbarui `extraServices()` dan `show()` pada [`HotelController.php`](backend/app/Http/Controllers/Api/V1/HotelController.php) untuk memanggil `->toArray()` sebelum disimpan ke dalam `Cache::remember()`. Hal ini menjamin cache hanya menyimpan array murni PHP dan tidak pernah mengalami kegagalan classloader/unserialize.
+     - Membersihkan cache aplikasi (`php artisan cache:clear`).
+  3. **Defensive Array Unpacking & Redesain Visual (`AdminCategoriesPage.jsx`):**
+     - Memperbarui fungsi `fetchExtras` pada [`AdminCategoriesPage.jsx`](frontend/src/pages/admin/AdminCategoriesPage.jsx) dengan pengecekan aman `Array.isArray(rawData) ? rawData : Array.isArray(rawData?.data) ? rawData.data : []`.
+     - Menjamin render JSX menggunakan `safeExtras = Array.isArray(extras) ? extras : []` sehingga komponen kebal terhadap anomali respon API.
+     - Mengadaptasi antarmuka `/admin/categories` ke design system luxury hospitality: header serif terpadu, kartu add-on berbingkai stone halus, badge status aktif/nonaktif, dan dialog form penambahan/pengubahan layanan yang responsif.
+  4. **Komponen Pengaman Global `ErrorBoundary` (`ErrorBoundary.jsx` & `AdminLayout.jsx`):**
+     - Membuat komponen [`ErrorBoundary.jsx`](frontend/src/components/common/ErrorBoundary.jsx) dengan antarmuka elegan, pesan ramah pengguna, tombol *"Muat Ulang Halaman"*, dan tautan navigasi pemulihan ke Dashboard.
+     - Membungkus `<Outlet />` pada [`AdminLayout.jsx`](frontend/src/layouts/AdminLayout.jsx) dengan `<ErrorBoundary key={location.pathname}>` sehingga jika terjadi error runtime pada salah satu sub-halaman admin, layout sidebar dan navigasi tetap utuh dan tidak pernah blank putih.
+
 ---
 
 ## 🧪 Status Verifikasi Pengujian
 - **Backend Tests:** **95 test / 447 assertions lolos (100% Passed)** melalui PHPUnit.
-- **Frontend Build:** **Vite build lolos tanpa error (1.15s)**.
+- **Frontend Build:** **Vite build lolos tanpa error (1.27s)**.
 

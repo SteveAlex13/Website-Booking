@@ -1,12 +1,25 @@
-import React, { useState } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Hotel, User, LogOut, Menu, X, Shield, Sparkles, Star, MapPin, Phone } from 'lucide-react';
+import { Hotel, User, LogOut, Menu, X, Shield, Sparkles, Star, MapPin, Phone, ArrowUp } from 'lucide-react';
 
 export default function PublicLayout() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleScroll = () => setShowScrollTop(window.scrollY > 360);
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -14,91 +27,96 @@ export default function PublicLayout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
-      {/* Top Banner / Announcement */}
-      <div className="bg-amber-950 text-amber-200 text-xs py-2 px-4 text-center font-medium flex items-center justify-center space-x-2">
-        <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-        <span>Nikmati Diskon Spesial Pembayaran Instan via QRIS Midtrans & Garansi Best Rate Langsung!</span>
-      </div>
-
+    <div className="min-h-screen flex flex-col bg-stone-50 text-stone-800 font-sans selection:bg-amber-200 selection:text-amber-900">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-20 items-center">
+          <div className="flex justify-between h-[76px] items-center">
             {/* Logo */}
-            <Link to="/" className="flex items-center space-x-3 group">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-600 via-amber-500 to-yellow-400 flex items-center justify-center text-white shadow-md shadow-amber-200/50 group-hover:scale-105 transition transform">
-                <Hotel className="w-6 h-6 text-white" />
+            <Link to="/" className="flex items-center space-x-3.5 group">
+              <div className="w-11 h-11 rounded-xl bg-stone-900 border border-amber-500/30 flex items-center justify-center text-amber-300 shadow-sm group-hover:bg-amber-950 transition duration-300">
+                <Hotel className="w-5 h-5 text-amber-400" />
               </div>
-              <div>
-                <div className="flex items-center space-x-1">
-                  <span className="text-xl font-black tracking-tight text-slate-900 group-hover:text-amber-600 transition">
-                    The Royal Nusantara
-                  </span>
-                  <span className="flex text-amber-500 ml-1">
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  </span>
-                </div>
-                <span className="text-xs font-semibold text-slate-500 tracking-wider uppercase block">
-                  Resort & Luxury Suites
+              <div className="flex flex-col">
+                <span className="font-serif text-xl sm:text-2xl font-normal text-stone-900 group-hover:text-amber-950 transition leading-tight">
+                  The Royal Nusantara
+                </span>
+                <span className="text-xs text-stone-500 font-light tracking-wide">
+                  Resort & Luxury Suites · Bali
                 </span>
               </div>
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center space-x-8">
-              <Link to="/" className="text-sm font-semibold text-slate-700 hover:text-amber-600 transition">
+            <nav className="hidden md:flex items-center gap-8">
+              <NavLink
+                to="/"
+                end
+                className={({ isActive }) =>
+                  `relative py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40 rounded-sm ${
+                    isActive
+                      ? 'text-amber-800 after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-px after:bg-amber-700'
+                      : 'text-stone-700 hover:text-amber-950'
+                  }`
+                }
+              >
                 Beranda
-              </Link>
-              <Link to="/services" className="text-sm font-semibold text-slate-700 hover:text-amber-600 transition">
+              </NavLink>
+              <NavLink
+                to="/services"
+                className={({ isActive }) =>
+                  `relative py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40 rounded-sm ${
+                    isActive
+                      ? 'text-amber-800 after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-px after:bg-amber-700'
+                      : 'text-stone-700 hover:text-amber-950'
+                  }`
+                }
+              >
                 Kamar & Suite
-              </Link>
+              </NavLink>
 
               {isAuthenticated ? (
-                <div className="flex items-center space-x-4 pl-4 border-l border-slate-200">
+                <div className="flex items-center space-x-4 pl-4 border-l border-stone-200">
                   {isAdmin ? (
                     <Link
                       to="/admin/dashboard"
-                      className="inline-flex items-center space-x-1.5 px-3.5 py-2 text-xs font-bold bg-amber-50 text-amber-800 rounded-xl hover:bg-amber-100 border border-amber-200 transition"
+                      className="inline-flex items-center space-x-1.5 px-3.5 py-2 text-xs font-medium bg-amber-50 text-amber-950 rounded-xl hover:bg-amber-100 border border-amber-200/80 transition"
                     >
-                      <Shield className="w-4 h-4 text-amber-600" />
+                      <Shield className="w-3.5 h-3.5 text-amber-800" />
                       <span>Admin Hotel Panel</span>
                     </Link>
                   ) : (
                     <Link
                       to="/customer/dashboard"
-                      className="inline-flex items-center space-x-1.5 px-3.5 py-2 text-xs font-bold bg-slate-100 text-slate-800 rounded-xl hover:bg-slate-200 border border-slate-200 transition"
+                      className="inline-flex items-center space-x-1.5 px-3.5 py-2 text-xs font-medium bg-stone-100 text-stone-800 rounded-xl hover:bg-stone-200 border border-stone-200 transition"
                     >
-                      <User className="w-4 h-4 text-amber-600" />
+                      <User className="w-3.5 h-3.5 text-amber-800" />
                       <span>Reservasi Saya</span>
                     </Link>
                   )}
-                  <span className="text-sm font-semibold text-slate-800">{user?.name}</span>
+                  <span className="text-sm font-medium text-stone-700">{user?.name}</span>
                   <button
                     onClick={handleLogout}
-                    className="p-2 text-slate-400 hover:text-rose-600 transition rounded-xl hover:bg-slate-100"
+                    aria-label="Keluar dari akun"
+                    className="p-2 text-stone-500 hover:text-rose-600 transition rounded-xl hover:bg-stone-100 cursor-pointer"
                     title="Keluar"
                   >
                     <LogOut className="w-4 h-4" />
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-4">
                   <Link
                     to="/login"
-                    className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-amber-600 transition"
+                    className="text-sm font-medium text-stone-700 hover:text-amber-950 transition px-2 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40 rounded-sm"
                   >
                     Masuk
                   </Link>
                   <Link
-                    to="/register"
-                    className="px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 rounded-xl shadow-md hover:shadow-lg transition shadow-amber-600/30"
+                    to="/services"
+                    className="px-5 py-3 text-sm font-medium text-white bg-stone-900 hover:bg-amber-950 rounded-xl transition shadow-xs hover:shadow-md duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
                   >
-                    Daftar Akun
+                    Reservasi Suite
                   </Link>
                 </div>
               )}
@@ -108,7 +126,8 @@ export default function PublicLayout() {
             <div className="md:hidden flex items-center">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 rounded-xl text-slate-600 hover:bg-slate-100"
+                aria-label={mobileMenuOpen ? 'Tutup menu navigasi utama' : 'Buka menu navigasi utama'}
+                className="p-2 rounded-lg text-stone-700 hover:bg-stone-100"
               >
                 {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
@@ -118,28 +137,28 @@ export default function PublicLayout() {
 
         {/* Mobile menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-3">
+          <div className="md:hidden border-t border-stone-200 bg-white px-4 pt-3 pb-6 space-y-2">
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-50"
+              className="block px-3 py-2 rounded-xl text-sm font-medium text-stone-700 hover:bg-stone-50"
             >
               Beranda
             </Link>
             <Link
               to="/services"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-xl text-base font-semibold text-slate-700 hover:bg-slate-50"
+              className="block px-3 py-2 rounded-xl text-sm font-medium text-stone-700 hover:bg-stone-50"
             >
               Kamar & Suite
             </Link>
 
             {isAuthenticated ? (
-              <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="pt-2 border-t border-stone-100 space-y-2">
                 <Link
                   to={isAdmin ? '/admin/dashboard' : '/customer/dashboard'}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2.5 rounded-xl text-sm font-bold text-amber-700 bg-amber-50"
+                  className="block px-3 py-2.5 rounded-xl text-sm font-medium text-amber-950 bg-amber-50"
                 >
                   {isAdmin ? 'Admin Hotel Dashboard' : 'Reservasi Saya'}
                 </Link>
@@ -148,26 +167,26 @@ export default function PublicLayout() {
                     setMobileMenuOpen(false);
                     handleLogout();
                   }}
-                  className="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50"
+                  className="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50"
                 >
                   Keluar
                 </button>
               </div>
             ) : (
-              <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="pt-2 border-t border-stone-100 space-y-2">
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-center px-4 py-2.5 rounded-xl text-sm font-bold text-slate-700 border border-slate-200"
+                  className="block text-center px-4 py-2.5 rounded-xl text-sm font-medium text-stone-700 border border-stone-200"
                 >
-                  Masuk
+                  Masuk Portal Tamu
                 </Link>
                 <Link
-                  to="/register"
+                  to="/services"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-center px-4 py-2.5 rounded-xl text-sm font-bold bg-amber-600 text-white shadow"
+                  className="block text-center px-4 py-2.5 rounded-xl text-sm font-medium bg-stone-900 text-white shadow-xs"
                 >
-                  Daftar
+                  Pesan Kamar Sekarang
                 </Link>
               </div>
             )}
@@ -181,59 +200,82 @@ export default function PublicLayout() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-slate-950 text-slate-400 py-16 border-t border-slate-900">
+      <footer className="bg-stone-950 text-stone-300 pt-20 pb-12 border-t border-stone-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
-            <div className="col-span-1 md:col-span-2 space-y-4">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 to-yellow-400 flex items-center justify-center text-white">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 pb-16 border-b border-stone-900">
+            <div className="col-span-1 md:col-span-2 space-y-5">
+              <div className="flex items-center space-x-3.5">
+                <div className="w-10 h-10 rounded-xl bg-stone-900 border border-amber-500/20 flex items-center justify-center text-amber-400">
                   <Hotel className="w-5 h-5" />
                 </div>
-                <span className="text-xl font-black text-white">The Royal Nusantara Resort</span>
-              </div>
-              <p className="text-sm text-slate-400 leading-relaxed max-w-md">
-                Resort bintang lima dengan perpaduan keindahan alam tropis, layanan butler privat, dan suite mewah berpemandangan laut lepas. Dilengkapi sistem reservasi anti double-booking real-time dan pembayaran QRIS Midtrans.
-              </p>
-              <div className="space-y-1.5 text-xs text-slate-400">
-                <div className="flex items-center space-x-2">
-                  <MapPin className="w-4 h-4 text-amber-500" />
-                  <span>Jl. Pantai Indah Sunset Boulevard No. 88, Nusa Dua, Bali</span>
+                <div className="flex flex-col">
+                  <span className="font-serif text-xl font-normal text-stone-100">
+                    The Royal Nusantara
+                  </span>
+                  <span className="text-xs text-stone-400 font-light">
+                    Resort & Luxury Suites
+                  </span>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Phone className="w-4 h-4 text-amber-500" />
-                  <span>+62 361 8899000 | concierge@royalnusantara.com</span>
+              </div>
+              <p className="text-sm text-stone-400 leading-relaxed max-w-md font-light">
+                Peristirahatan bintang lima di pesisir selatan Nusa Dua, memadukan keanggunan arsitektur warisan Nusantara dengan ketenangan samudra lepas dan dedikasi pelayanan butler personal 24 jam.
+              </p>
+              <div className="space-y-2 text-sm text-stone-400 pt-1">
+                <div className="flex items-center space-x-2.5">
+                  <MapPin className="w-4 h-4 text-amber-500/80 shrink-0" />
+                  <span>Kawasan Pariwisata Nusa Dua, Lot SW-08, Badung, Bali 80363</span>
+                </div>
+                <div className="flex items-center space-x-2.5">
+                  <Phone className="w-4 h-4 text-amber-500/80 shrink-0" />
+                  <span>+62 361 8899000 &bull; reservations@royalnusantara.com</span>
                 </div>
               </div>
             </div>
 
             <div>
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Navigasi Tamu</h4>
-              <ul className="space-y-2.5 text-sm">
-                <li><Link to="/" className="hover:text-amber-400 transition">Beranda</Link></li>
-                <li><Link to="/services" className="hover:text-amber-400 transition">Koleksi Kamar & Suite</Link></li>
-                <li><Link to="/customer/dashboard" className="hover:text-amber-400 transition">Status Reservasi Saya</Link></li>
-                <li><Link to="/login" className="hover:text-amber-400 transition">Portal Tamu & Admin</Link></li>
+              <h3 className="font-serif text-base font-normal text-stone-200 mb-4">
+                Navigasi Resort
+              </h3>
+              <ul className="space-y-2.5 text-sm font-normal">
+                <li><Link to="/" className="text-stone-400 hover:text-amber-200 transition">Beranda</Link></li>
+                <li><Link to="/services" className="text-stone-400 hover:text-amber-200 transition">Koleksi Kamar & Suite</Link></li>
+                <li><Link to="/customer/dashboard" className="text-stone-400 hover:text-amber-200 transition">Portal Reservasi Tamu</Link></li>
+                <li><Link to="/login" className="text-stone-400 hover:text-amber-200 transition">Akses Staf & Front Desk</Link></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Jaminan Pembayaran</h4>
-              <p className="text-xs text-slate-400 leading-relaxed mb-3">
-                Seluruh transaksi reservasi diproses melalui Midtrans Snap berstandar PCI-DSS Level 1 dengan dukungan QRIS cepat tanpa biaya tersembunyi.
+              <h3 className="font-serif text-base font-normal text-stone-200 mb-4">
+                Standar Pelayanan
+              </h3>
+              <p className="text-sm text-stone-400 leading-relaxed font-light mb-4">
+                Setiap reservasi dilindungi oleh sistem ketersediaan kamar waktu-nyata dan garansi bebas double-booking. Pelunasan aman didukung oleh jaringan pembayaran resmi terverifikasi.
               </p>
-              <div className="inline-flex items-center space-x-2 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl text-[11px] text-amber-400">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Instant QRIS & Bank Transfer</span>
+              <div className="inline-flex items-center space-x-2 text-xs text-amber-400/90 font-medium">
+                <Sparkles className="w-4 h-4 text-amber-400" />
+                <span>Best Direct Rate Guarantee</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-12 pt-8 border-t border-slate-900 text-xs text-center text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <span>&copy; {new Date().getFullYear()} The Royal Nusantara Resort & Luxury Suites. All rights reserved.</span>
-            <span className="text-slate-600">Enterprise Hotel Booking Engine v2.0</span>
+          <div className="pt-8 text-xs text-stone-500 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <span className="font-light">&copy; {new Date().getFullYear()} The Royal Nusantara Resort & Spa. Seluruh hak cipta dilindungi.</span>
+            <span className="text-xs text-stone-500 font-light">Luxury Hospitality Management</span>
           </div>
         </div>
       </footer>
+
+      {showScrollTop && (
+        <button
+          type="button"
+          onClick={scrollToTop}
+          aria-label="Kembali ke atas"
+          title="Kembali ke atas"
+          className="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-stone-900 text-amber-300 border border-amber-500/30 shadow-xl shadow-stone-900/20 flex items-center justify-center hover:bg-amber-900 hover:text-white hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
+        >
+          <ArrowUp className="w-5 h-5" />
+        </button>
+      )}
     </div>
   );
 }

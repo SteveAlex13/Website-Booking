@@ -182,9 +182,10 @@ export default function AdminCouponsPage() {
   };
 
   // Stats Metrics
-  const totalCoupons = coupons.length;
-  const activeCoupons = coupons.filter((c) => c.is_active).length;
-  const totalUsed = coupons.reduce((sum, c) => sum + (Number(c.used_count) || 0), 0);
+  const safeCoupons = Array.isArray(coupons) ? coupons : [];
+  const totalCoupons = safeCoupons.length;
+  const activeCoupons = safeCoupons.filter((c) => c.is_active).length;
+  const totalUsed = safeCoupons.reduce((sum, c) => sum + (Number(c.used_count) || 0), 0);
 
   return (
     <div className="space-y-8">
@@ -277,7 +278,7 @@ export default function AdminCouponsPage() {
             <div className="animate-spin rounded-full h-8 w-8 border-2 border-amber-600 border-t-transparent mx-auto mb-2"></div>
             Memuat data kupon diskon...
           </div>
-        ) : coupons.length === 0 ? (
+        ) : safeCoupons.length === 0 ? (
           <div className="py-20 text-center space-y-3">
             <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
               <TicketPercent className="w-6 h-6" />
@@ -302,7 +303,7 @@ export default function AdminCouponsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {coupons.map((coupon) => {
+                {safeCoupons.map((coupon) => {
                   const isExpired = coupon.expires_at && new Date(coupon.expires_at) < new Date();
                   const isLimitReached =
                     coupon.usage_limit !== null &&
