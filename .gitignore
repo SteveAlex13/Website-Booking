@@ -29,3 +29,6 @@ Thumbs.db
 # Editor folders
 .vscode/
 .idea/
+
+# Stray lock file in the project root (the real one is frontend/package-lock.json)
+/package-lock.json
