@@ -16,9 +16,11 @@ use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    // 1. Authentication (Public)
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
+    // 1. Authentication (Public) for limiting password 
+    // This allows 5 tries per minute.
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+
 
     // 2. Hotel & Room Catalog (Public)
     Route::get('/hotel', [HotelController::class, 'show']);
